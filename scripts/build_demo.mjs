@@ -14,6 +14,8 @@ for (const m of [...html.matchAll(/<script src="([^"]+)"><\/script>/g)]) {
   const js = (await readFile(path.join(app, m[1]), "utf8")).replace(/<\/script/gi, "<\\/script");
   html = html.replace(m[0], () => `<script>\n${js}</script>`);
 }
+// The one-file demo has no privacy page beside it.
+html = html.replace(' <a href="privacy.html">Privacy</a>', "");
 await mkdir(path.join(root, "demo"), { recursive: true });
 await writeFile(path.join(root, "demo", "index.html"), html);
 console.log("demo/index.html", (html.length / 1024).toFixed(1), "KB");
