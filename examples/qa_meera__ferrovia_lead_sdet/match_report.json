@@ -1,0 +1,152 @@
+{
+  "resume": "Meera Kalvani",
+  "job": "Lead SDET (Payments)",
+  "company": "Ferrovia Payments",
+  "score": {
+    "total": 50,
+    "components": [
+      {
+        "name": "required_skills",
+        "label": "Required skills",
+        "weight": 35,
+        "ratio": 0.2857142857142857,
+        "applicable": true,
+        "detail": "2 of 7 skill requirements found in the resume; found: Test Automation, API testing; not found: Playwright, TypeScript, AWS, Docker, Team Leadership",
+        "matched": [
+          "test automation",
+          "api testing"
+        ],
+        "missing": [
+          "playwright",
+          "typescript",
+          "aws",
+          "docker",
+          "team leadership"
+        ],
+        "points": 10.0
+      },
+      {
+        "name": "nice_to_have_skills",
+        "label": "Nice-to-have skills",
+        "weight": 10,
+        "ratio": 0.0,
+        "applicable": true,
+        "detail": "0 of 3 skill requirements found in the resume; not found: PCI DSS, Performance Testing, k6 or JMeter",
+        "matched": [],
+        "missing": [
+          "pci dss",
+          "performance testing",
+          "k6",
+          "jmeter"
+        ],
+        "points": 0.0
+      },
+      {
+        "name": "years_of_experience",
+        "label": "Years of experience",
+        "weight": 20,
+        "ratio": 0.85,
+        "applicable": true,
+        "detail": "Dated roles add up to about 8.5 years; the job asks for 10+ years.",
+        "matched": [],
+        "missing": [],
+        "points": 17.0
+      },
+      {
+        "name": "education_certifications",
+        "label": "Education / certifications",
+        "weight": 10,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "degree: job asks for bachelor's, resume shows bachelor's",
+        "matched": [],
+        "missing": [],
+        "points": 10.0
+      },
+      {
+        "name": "domain_keywords",
+        "label": "Domain keywords",
+        "weight": 10,
+        "ratio": 0.5,
+        "applicable": true,
+        "detail": "1 of 2 domain keywords found: payments (yes), fintech (no)",
+        "matched": [
+          "payments"
+        ],
+        "missing": [
+          "fintech"
+        ],
+        "points": 5.0
+      },
+      {
+        "name": "seniority",
+        "label": "Seniority",
+        "weight": 15,
+        "ratio": 0.5,
+        "applicable": true,
+        "detail": "Job level 'lead' (from title 'Lead SDET (Payments)'); latest resume title 'Senior QA Engineer' reads as 'senior'.",
+        "matched": [],
+        "missing": [],
+        "points": 7.5
+      }
+    ]
+  },
+  "gaps": [
+    {
+      "requirement": "10+ years of experience in test automation",
+      "kind": "required",
+      "status": "partially met",
+      "evidence": "QA Engineer \u2014 Zorbitek Labs | Jul 2018 \u2013 Dec 2021",
+      "suggestion": "Partly supported. Missing: 10+ years (dated roles add up to about 8.5). Do not stretch dates; lead with your most relevant work instead. Learn or add any earlier relevant experience only if true."
+    },
+    {
+      "requirement": "Expert in Playwright with TypeScript",
+      "kind": "required",
+      "status": "missing",
+      "evidence": "",
+      "suggestion": "Not found in your resume: Playwright, TypeScript. Learn or add it only if true; if you have related experience, describe that honestly instead."
+    },
+    {
+      "requirement": "Experience testing payment systems and REST APIs",
+      "kind": "required",
+      "status": "met",
+      "evidence": "Wrote REST Assured API tests for 35 order and payment endpoints.",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Hands-on with AWS and Docker",
+      "kind": "required",
+      "status": "missing",
+      "evidence": "",
+      "suggestion": "Not found in your resume: AWS, Docker. Learn or add it only if true; if you have related experience, describe that honestly instead."
+    },
+    {
+      "requirement": "Experience leading a team of SDETs",
+      "kind": "required",
+      "status": "missing",
+      "evidence": "",
+      "suggestion": "Not found in your resume: Team Leadership. Learn or add it only if true; if you have related experience, describe that honestly instead."
+    },
+    {
+      "requirement": "Knowledge of PCI DSS compliance testing",
+      "kind": "nice-to-have",
+      "status": "missing",
+      "evidence": "",
+      "suggestion": "Not found in your resume: PCI DSS. Learn or add it only if true; if you have related experience, describe that honestly instead."
+    },
+    {
+      "requirement": "Performance testing with k6 or JMeter",
+      "kind": "nice-to-have",
+      "status": "missing",
+      "evidence": "",
+      "suggestion": "Not found in your resume: Performance Testing, k6 or JMeter. Learn or add it only if true; if you have related experience, describe that honestly instead."
+    },
+    {
+      "requirement": "Bachelor's or Master's degree in Computer Science",
+      "kind": "education",
+      "status": "met",
+      "evidence": "B.Tech in Computer Science, Westbrook Institute of Technology, 2018",
+      "suggestion": "Already supported. Keep it visible in your Education or Certifications section."
+    }
+  ]
+}

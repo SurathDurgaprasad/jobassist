@@ -1,0 +1,19 @@
+Lead SDET (Payments)
+Company: Ferrovia Payments
+
+ABOUT US
+Ferrovia Payments runs card and UPI payment processing for online merchants in the fintech space.
+
+REQUIREMENTS
+- 10+ years of experience in test automation
+- Expert in Playwright with TypeScript
+- Experience testing payment systems and REST APIs
+- Hands-on with AWS and Docker
+- Experience leading a team of SDETs
+
+NICE TO HAVE
+- Knowledge of PCI DSS compliance testing
+- Performance testing with k6 or JMeter
+
+EDUCATION
+- Bachelor's or Master's degree in Computer Science

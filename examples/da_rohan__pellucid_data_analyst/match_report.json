@@ -1,0 +1,156 @@
+{
+  "resume": "Rohan Dastikar",
+  "job": "Data Analyst",
+  "company": "Pellucid Health Insights",
+  "score": {
+    "total": 90,
+    "components": [
+      {
+        "name": "required_skills",
+        "label": "Required skills",
+        "weight": 35,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "6 of 6 skill requirements found in the resume; found: SQL, Excel, Dashboards, Power BI, Tableau, Python, Stakeholder Management",
+        "matched": [
+          "sql",
+          "excel",
+          "dashboards",
+          "power bi",
+          "tableau",
+          "python",
+          "stakeholder management"
+        ],
+        "missing": [],
+        "points": 35.0
+      },
+      {
+        "name": "nice_to_have_skills",
+        "label": "Nice-to-have skills",
+        "weight": 10,
+        "ratio": 0.0,
+        "applicable": true,
+        "detail": "0 of 2 skill requirements found in the resume; not found: dbt or Airflow, Snowflake or BigQuery",
+        "matched": [],
+        "missing": [
+          "dbt",
+          "airflow",
+          "snowflake",
+          "bigquery"
+        ],
+        "points": 0.0
+      },
+      {
+        "name": "years_of_experience",
+        "label": "Years of experience",
+        "weight": 20,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "Dated roles add up to about 7.6 years; the job asks for 3+ years.",
+        "matched": [],
+        "missing": [],
+        "points": 20.0
+      },
+      {
+        "name": "education_certifications",
+        "label": "Education / certifications",
+        "weight": 10,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "degree: job asks for bachelor's, resume shows bachelor's",
+        "matched": [],
+        "missing": [],
+        "points": 10.0
+      },
+      {
+        "name": "domain_keywords",
+        "label": "Domain keywords",
+        "weight": 10,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "1 of 1 domain keywords found: healthcare (yes)",
+        "matched": [
+          "healthcare"
+        ],
+        "missing": [],
+        "points": 10.0
+      },
+      {
+        "name": "seniority",
+        "label": "Seniority",
+        "weight": 15,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "Job level 'mid' (from title 'Data Analyst'); latest resume title 'Data Analyst' reads as 'mid'.",
+        "matched": [],
+        "missing": [],
+        "points": 15.0
+      }
+    ]
+  },
+  "gaps": [
+    {
+      "requirement": "3+ years of experience as a data analyst",
+      "kind": "required",
+      "status": "met",
+      "evidence": "Junior Data Analyst, Trellisway Logistics, Jun 2019 - Feb 2021",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Advanced SQL and Microsoft Excel",
+      "kind": "required",
+      "status": "met",
+      "evidence": "Wrote SQL and Python (pandas) scripts that cut monthly reporting effort by 40%.",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Experience building dashboards in Power BI or Tableau",
+      "kind": "required",
+      "status": "met",
+      "evidence": "Built 12 Power BI dashboards tracking patient wait times across 8 clinics.",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Python for data analysis",
+      "kind": "required",
+      "status": "met",
+      "evidence": "Wrote SQL and Python (pandas) scripts that cut monthly reporting effort by 40%.",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Clear communication with non-technical stakeholders",
+      "kind": "required",
+      "status": "met",
+      "evidence": "SQL, Excel, Power BI, Python, pandas, Tableau, statistics, A/B testing, PostgreSQL, stakeholder management",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Experience with healthcare data",
+      "kind": "nice-to-have",
+      "status": "met",
+      "evidence": "Built 12 Power BI dashboards tracking patient wait times across 8 clinics.",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Familiarity with dbt or Airflow",
+      "kind": "nice-to-have",
+      "status": "missing",
+      "evidence": "",
+      "suggestion": "Not found in your resume: dbt or Airflow. Learn or add it only if true; if you have related experience, describe that honestly instead."
+    },
+    {
+      "requirement": "Knowledge of Snowflake or BigQuery",
+      "kind": "nice-to-have",
+      "status": "missing",
+      "evidence": "",
+      "suggestion": "Not found in your resume: Snowflake or BigQuery. Learn or add it only if true; if you have related experience, describe that honestly instead."
+    },
+    {
+      "requirement": "Bachelor's degree in Statistics, Mathematics, Economics or a related field",
+      "kind": "education",
+      "status": "met",
+      "evidence": "SQL, Excel, Power BI, Python, pandas, Tableau, statistics, A/B testing, PostgreSQL, stakeholder management",
+      "suggestion": "Already supported. Keep it visible in your Education or Certifications section."
+    }
+  ]
+}
