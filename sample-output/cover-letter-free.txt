@@ -1,0 +1,14 @@
+Dear Hiring Team at Brightleaf Health,
+
+I'd like to apply for the Senior Frontend Engineer role at Brightleaf Health. I work as a Frontend Developer at Kestrel Commerce, and I've worked in this field since 2019.
+
+In my current role, I wrote unit tests with Jest and React Testing Library, raising coverage on the cart module from 35% to 80%. I also built a shared React component library used by 4 product teams, cutting UI build time for new screens by about 30%. At Pebble Studio, I set up a GitHub Actions pipeline that ran lint and tests on every pull request.
+
+Your post asks for React, TypeScript, CI/CD and Jest. My resume shows each of these in my work, and I'd be glad to walk you through the details.
+
+I haven't used Next.js and server-side rendering at work yet, and I'm happy to talk about how I'd close that gap.
+
+Thank you for your time. I'd welcome the chance to talk.
+
+Kind regards,
+Ananya Rao

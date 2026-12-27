@@ -1,0 +1,23 @@
+# Cloudflare Worker for JobAssist. Deployed from GitHub by Cloudflare's Git integration.
+name = "jobassist"
+main = "worker/index.mjs"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./app"
+binding = "ASSETS"
+# The Worker answers these paths; everything else is a static file.
+run_worker_first = ["/api/*"]
+
+# 5 AI rewrites a minute per visitor IP. Daily spend is capped by the limit
+# you set on the API key in the Anthropic Console.
+[[ratelimits]]
+name = "AI_LIMIT"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+[vars]
+JOBASSIST_MODEL = "claude-opus-5-6"
+
+# Secrets, set in the Cloudflare dashboard (Worker > Settings > Variables and secrets), never in this file:
+#   ANTHROPIC_API_KEY, PRO_ACCESS_CODE

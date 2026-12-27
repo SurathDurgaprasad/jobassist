@@ -1,0 +1,14 @@
+Dear Hiring Team at Brightleaf Health,
+
+I'd like to apply for the Senior Frontend Engineer role. I've worked in frontend development since 2019, and since 2022 I've worked at Kestrel Commerce, including on its checkout, where speed and accessibility directly affect whether people finish a purchase. A patient booking an appointment has the same need: a screen that loads fast and works for everyone.
+
+At Kestrel I built a shared React component library that 4 product teams now use, and it cut the time to build a new screen by about 30%. I moved the checkout from plain JavaScript to TypeScript over two quarters without any downtime. I also brought Largest Contentful Paint on our product pages down from 4.1 s to 2.3 s, and I ran WCAG 2.1 AA audits that fixed more than 120 issues across checkout and account pages.
+
+Testing is part of how I work. I raised unit test coverage on our cart module from 35% to 80% with Jest and React Testing Library, and at Pebble Studio I set up the GitHub Actions pipeline that ran lint and tests on every pull request.
+
+I haven't used Next.js or Playwright at work yet, and I'd be glad to talk about how I'd get up to speed with them.
+
+Thank you for your time. I'd welcome the chance to talk.
+
+Kind regards,
+Ananya Rao

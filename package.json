@@ -1,0 +1,23 @@
+{
+  "name": "jobassist",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JobAssist: AI job application assistant (resume tailoring, cover letter, ATS-style match score, tracker). MVP.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build:demo": "node scripts/build_demo.mjs",
+    "sample": "node scripts/export_sample.mjs && python3 scripts/make_docs.py",
+    "dev": "wrangler dev",
+    "check": "wrangler deploy --dry-run --outdir .wrangler-dryrun"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
