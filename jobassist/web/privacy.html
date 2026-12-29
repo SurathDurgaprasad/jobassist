@@ -16,16 +16,22 @@
   </div>
 </header>
 <main class="wrap"><div class="prose">
-<p class="draftnote">Draft for review before launch. It describes how this version works; it is not legal advice.</p>
+<p class="draftnote">This page describes how this version of the open-source code works. It is not legal advice. If you host your own copy for other people, check it fits what you run.</p>
 <h1>Privacy</h1>
-<h2>Free check</h2>
-<p>To make the match score, gap report, tailored resume and cover letter, your resume and the job post are sent to our server, processed in memory and sent back to you. We do not store the text or write it to our logs.</p>
+<h2>The check</h2>
+<p>To make the match score, gap report, tailored resume and cover letter, your resume and the job post are sent to the JobAssist server that runs this page, processed in memory and sent back to you. The server does not store the text or write it to its logs. There are no accounts and no tracking scripts.</p>
 <h2>Application tracker</h2>
-<p>The tracker is available only in the app you run on your own computer, where it is saved in a file on that computer. The hosted site has no tracker until accounts exist.</p>
-<h2>Pro AI rewrite</h2>
-<p>When you choose the Pro rewrite, your resume and the job post are also sent on to Anthropic's Claude API to polish the wording. The result is checked against your resume before it is shown. We do not store the text. Anthropic handles it under its own commercial terms and privacy policy.</p>
-<h2>Contact</h2>
-<p>Questions or a request to delete data: the contact address will be added here before launch.</p>
+<p>The tracker is available only in the app you run on your own computer, where it is saved in a file on that computer. The hosted demo has no tracker.</p>
+<h2>Your Claude API key</h2>
+<ul>
+<li>Your key stays in this browser. Without "Remember on this device" it is kept in this tab's session storage and forgotten when you close the tab. With it ticked, it is kept in this browser's local storage until you remove it.</li>
+<li>It is sent only with your own AI requests, in a request header, never in a web address. The server uses it for that one request to call Anthropic. It is never stored on our server or written to a log.</li>
+<li>Remove it at any time with "Remove key" in Your Claude API key.</li>
+</ul>
+<h2>Polish with Claude</h2>
+<p>When you choose Polish with Claude, your resume and the job post are also sent to Anthropic's Claude API with your key, to polish the wording. The result is checked against your resume before it is shown. Anthropic handles that request under the terms of your own Anthropic account, and its use is billed to that account.</p>
+<h2>Questions</h2>
+<p>Open an issue on the project's <a href="https://github.com/SurathDurgaprasad/jobassist/issues" target="_blank" rel="noopener">GitHub page</a>. Please don't paste a resume or a key into an issue.</p>
 <p><a href="./">Back to JobAssist</a></p>
 </div></main>
 </body>
