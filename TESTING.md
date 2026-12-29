@@ -74,3 +74,9 @@ Not every test went through a red step:
 - **The container image was not built here** (no Docker). Build and run it once before deploying (HOSTING.md).
 - **The real Anthropic API path has not been exercised.** No key was used, so `--llm` has only been tested against mocks.
 - **No PDF rendering of the docx was done.** LibreOffice is not installed, so the docx was checked by reading it back with python-docx and by its structure, not visually in Word.
+
+## Run on Linux with packages installed (2026-12-29)
+
+Node 24.24, Python 3.13, on a cloud machine with each project's listed packages installed.
+
+`python3 -m pytest -q`: 96 passed.
