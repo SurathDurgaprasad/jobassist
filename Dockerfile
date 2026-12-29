@@ -1,5 +1,6 @@
-# jobassist web app, hosted mode (python -m jobassist serve-cloud), for example on a free
-# Hugging Face Space (Docker SDK). See HOSTING.md. No secrets are baked into this image.
+# jobassist web app, hosted mode (python -m jobassist serve-cloud), for example as a free
+# Render web service (render.yaml). See HOSTING.md. No secrets are baked into this image.
+# It listens on $PORT (Render sets it, usually 10000) and falls back to 7860.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
@@ -14,7 +15,7 @@ COPY samples ./samples
 ARG EXTRAS=llm
 RUN pip install --no-cache-dir ".${EXTRAS:+[$EXTRAS]}"
 
-# Hugging Face Spaces runs containers as uid 1000.
+# Run as an unprivileged user.
 RUN useradd --uid 1000 --create-home user
 USER user
 

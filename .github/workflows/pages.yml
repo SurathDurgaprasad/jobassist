@@ -1,6 +1,6 @@
 # Publishes the web page (jobassist/web) to GitHub Pages. The page needs the JobAssist API:
-# set the repository variable JOBASSIST_API_BASE to your Hugging Face Space address
-# (for example https://user-jobassist.hf.space) and this workflow writes it into config.js.
+# set the repository variable JOBASSIST_API_BASE to your Render backend address
+# (for example https://jobassist.onrender.com) and this workflow writes it into config.js.
 name: pages
 on:
   push:

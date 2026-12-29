@@ -1,0 +1,16 @@
+# Render Blueprint: the jobassist web app and API (python -m jobassist serve-cloud) as one free
+# web service built from the Dockerfile. No secrets here: visitors bring their own Claude key.
+# Deploy: Render dashboard > New > Blueprint > pick this repository > Apply. See HOSTING.md.
+services:
+  - type: web
+    name: jobassist
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      # Never let a server key pay for visitors' Claude polish on the public demo.
+      - key: USE_SERVER_KEY
+        value: "0"

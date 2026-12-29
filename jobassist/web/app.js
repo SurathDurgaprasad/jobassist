@@ -1,6 +1,6 @@
 /* JobAssist page logic. All analysis runs in the Python engine behind /api (jobassist/web.py);
    this file only sends the text and draws the answers. The API may live elsewhere (config.js apiBase),
-   for example a Hugging Face Space behind a GitHub Pages copy of this page.
+   for example a Render web service behind a GitHub Pages copy of this page.
    The visitor's Claude key is kept in this browser and sent only on AI requests (X-Anthropic-Key). */
 {
   const $ = (id) => document.getElementById(id);
