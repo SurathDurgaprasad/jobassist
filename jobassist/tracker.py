@@ -92,6 +92,12 @@ class Tracker:
                 c.execute(f"UPDATE applications SET {sets} WHERE id = ?", (*allowed.values(), app_id))
         return self.get(app_id)
 
+    def delete(self, app_id: int) -> dict:
+        row = self.get(app_id)
+        with self._conn() as c:
+            c.execute("DELETE FROM applications WHERE id = ?", (app_id,))
+        return row
+
     def due(self, today: date | None = None) -> list[dict]:
         t = (today or date.today()).isoformat()
         return [r for r in self.list() if r["next_follow_up"] and r["next_follow_up"] <= t

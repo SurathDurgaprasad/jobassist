@@ -141,8 +141,8 @@ def _add_runs(paragraph, text: str):
             paragraph.add_run(part).bold = (i % 2 == 1)
 
 
-def write_docx(markdown: str, path: str | Path) -> Path:
-    """Render the tailored markdown as a single-column, ATS-friendly .docx."""
+def _build_docx(markdown: str):
+    """Render the tailored markdown as a single-column, ATS-friendly python-docx Document."""
     import docx
     from docx.shared import Inches, Pt
 
@@ -171,7 +171,21 @@ def write_docx(markdown: str, path: str | Path) -> Path:
         else:
             p = d.add_paragraph()
             _add_runs(p, ln)
+    return d
+
+
+def write_docx(markdown: str, path: str | Path) -> Path:
+    """Write the tailored markdown as a .docx file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    d.save(str(path))
+    _build_docx(markdown).save(str(path))
     return path
+
+
+def docx_bytes(markdown: str) -> bytes:
+    """The same .docx as write_docx, in memory (for the web app's download)."""
+    import io
+
+    buf = io.BytesIO()
+    _build_docx(markdown).save(buf)
+    return buf.getvalue()

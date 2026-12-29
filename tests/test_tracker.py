@@ -79,3 +79,11 @@ def test_dashboard_hides_follow_up_for_closed_applications(tracker, tmp_path):
     html = out.read_text(encoding="utf-8")
     assert "27 Nov 2026" not in html  # no follow-up date shown for a rejected application
     assert "Nothing to chase today" in html
+
+
+def test_delete(tracker):
+    a = tracker.add(company="A Co", role="QA", date_applied=date(2026, 12, 1))
+    assert tracker.delete(a)["company"] == "A Co"
+    assert tracker.list() == []
+    with pytest.raises(KeyError):
+        tracker.delete(a)
