@@ -62,6 +62,10 @@ def build_parser() -> argparse.ArgumentParser:
     td = ts.add_parser("dashboard")
     td.add_argument("--out", default=os.path.join("data", "dashboard.html"))
     td.add_argument("--today", type=_date)
+
+    sv = sub.add_parser("serve", help="Web app on 127.0.0.1 (tool, tracker, optional AI polish)")
+    sv.add_argument("--port", type=int, default=8790)
+    sub.add_parser("serve-cloud", help="Hosted mode: 0.0.0.0:$PORT, no tracker, settings from the environment")
     return p
 
 
@@ -102,6 +106,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Match score: {res['score']}/100 | cover letter: {res['cover_words']} words | fact guard: passed")
             for name, path in res["paths"].items():
                 print(f"  wrote {path}")
+            return 0
+
+        if args.cmd == "serve":
+            from .web import serve
+
+            serve("127.0.0.1", args.port)
+            return 0
+        if args.cmd == "serve-cloud":
+            from .web import serve_from_env
+
+            serve_from_env()
             return 0
 
         if args.cmd == "track":

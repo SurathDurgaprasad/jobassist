@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobAssist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="mark" href="#tool"><span class="dot"></span>JobAssist</a>
+    <nav class="scroll"><a href="#tool">Tool</a><a href="#tracker" id="navtracker" hidden>Tracker</a><a href="#pricing">Pricing</a><a href="#how">How it works</a></nav>
+  </div>
+</header>
+
+<main>
+<section id="tool" class="band tool">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Fit your resume to each job post, without inventing anything</h1>
+      <p>Paste your resume and the job post. You get a match score, the gaps that matter, a reordered resume in the post's own words and a cover letter draft. Anything the resume doesn't prove is flagged, never added.</p>
+    </div>
+
+    <div class="instrument" aria-live="polite">
+      <div class="readout">
+        <div class="big"><span id="score">0</span><small>/100</small></div>
+        <div class="readmeta">
+          <strong id="label">Paste a resume and a job post</strong>
+          <span id="jobline" class="muted"></span>
+          <div id="chips" class="chips"></div>
+        </div>
+        <button id="save" class="btn primary" type="button" hidden>Save to tracker</button>
+      </div>
+      <div class="scale" id="scale" aria-hidden="true">
+        <div class="zones"><span style="--w:40">Weak</span><span style="--w:20">Partial</span><span style="--w:20">Good</span><span style="--w:20">Strong</span></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="pointer" id="pointer"><i></i></div>
+      </div>
+      <p class="fine">Keyword match estimate from this tool, not an employer's real screening score.</p>
+    </div>
+
+    <div class="inputs">
+      <div class="field">
+        <div class="fhead"><label for="resume">Your resume</label>
+          <span class="tools"><label class="btn small file">Open .txt/.md<input id="resumefile" type="file" accept=".txt,.md,text/plain"></label><button class="btn small" type="button" data-clear="resume">Clear</button></span></div>
+        <textarea id="resume" spellcheck="false" placeholder="Paste your resume as plain text. Keep headings like Experience, Education and Skills."></textarea>
+        <span class="count" id="resumecount"></span>
+      </div>
+      <div class="field">
+        <div class="fhead"><label for="job">Job post</label>
+          <span class="tools"><label class="btn small file">Open .txt/.md<input id="jobfile" type="file" accept=".txt,.md,text/plain"></label><button class="btn small" type="button" data-clear="job">Clear</button></span></div>
+        <textarea id="job" spellcheck="false" placeholder="Paste the whole job post, including the requirements."></textarea>
+        <span class="count" id="jobcount"></span>
+      </div>
+    </div>
+    <p class="fine sample-note"><button class="link" id="loadsample" type="button">Load the sample</button> The sample candidate and job post are fictional. <button class="btn small" type="button" id="check">Check match</button></p>
+
+    <div class="out">
+      <div class="tabs scroll" role="tablist">
+        <button role="tab" id="t-report" aria-selected="true" data-tab="report">Match report</button>
+        <button role="tab" id="t-resume" aria-selected="false" data-tab="resume">Tailored resume</button>
+        <button role="tab" id="t-letter" aria-selected="false" data-tab="letter">Cover letter</button>
+        <button role="tab" id="t-questions" aria-selected="false" data-tab="questions">To do <span id="qcount" class="pill"></span></button>
+      </div>
+      <div class="mode" id="modebar" hidden>
+        <span>Draft:</span>
+        <button type="button" class="seg" data-mode="rule" aria-pressed="true">Free (rule-based)</button>
+        <button type="button" class="seg" data-mode="ai" aria-pressed="false">Pro (polish with AI)</button>
+        <span id="codewrap" class="codewrap" hidden><label for="accesscode">Pro access code</label><input id="accesscode" type="password" autocomplete="off" maxlength="80"></span>
+      </div>
+
+      <div class="panel" id="p-report"></div>
+      <div class="panel" id="p-resume" hidden>
+        <div class="ptools"><button class="btn small" type="button" data-copy="resumeout">Copy</button><button class="btn small" type="button" id="docx">Download .docx</button></div>
+        <pre id="resumeout" class="doc"></pre>
+        <div id="changes"></div>
+      </div>
+      <div class="panel" id="p-letter" hidden>
+        <div class="ptools"><button class="btn small" type="button" data-copy="letterout">Copy</button></div>
+        <pre id="letterout" class="doc"></pre>
+        <div id="lettercheck"></div>
+      </div>
+      <div class="panel" id="p-questions" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section id="tracker" class="band tracker" hidden>
+  <div class="wrap">
+    <div class="sechead">
+      <h2>Application tracker</h2>
+      <p>Every application in one list, with its match score and the next date to act on. It is the same SQLite tracker as <code>jobassist track</code>, on your own computer.</p>
+    </div>
+    <div class="stages" id="stages"></div>
+    <form id="addform" class="addform" autocomplete="off">
+      <div><label for="f-company">Company</label><input id="f-company" required maxlength="80"></div>
+      <div><label for="f-role">Role</label><input id="f-role" required maxlength="80"></div>
+      <div><label for="f-status">Stage</label><select id="f-status"></select></div>
+      <div><label for="f-date">Applied on</label><input id="f-date" type="date"></div>
+      <div><label for="f-next">Next step by</label><input id="f-next" type="date"></div>
+      <div class="wide"><label for="f-notes">Notes</label><input id="f-notes" maxlength="400"></div>
+      <div class="go"><button class="btn primary" type="submit">Add application</button></div>
+    </form>
+    <div class="tablewrap">
+      <table class="stack" id="ttable">
+        <thead><tr><th>Company and role</th><th>Stage</th><th>Applied</th><th>Score</th><th>Next step</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="fine" id="samplerows"></p>
+  </div>
+</section>
+
+<section id="pricing" class="band pricing">
+  <div class="wrap">
+    <div class="sechead">
+      <h2>Pricing</h2>
+      <p>Start free. Pay when you are applying every week.</p>
+    </div>
+    <div class="plans" id="plans"></div>
+    <p class="fine">Proposed launch prices, including GST. Payments are not switched on yet.</p>
+  </div>
+</section>
+
+<section id="how" class="band how">
+  <div class="wrap">
+    <div class="sechead"><h2>How it works</h2></div>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">JobAssist. Your text is checked on this server and is not stored. <a href="privacy.html">Privacy</a></div></footer>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button class="link" id="toastundo" type="button">Undo</button></div>
+
+<script src="app.js"></script>
+</body>
+</html>
