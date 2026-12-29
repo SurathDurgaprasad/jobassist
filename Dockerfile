@@ -1,20 +1,23 @@
-# jobassist web app, hosted mode (python -m jobassist serve-cloud). Settings: see HOSTING.md.
+# jobassist web app, hosted mode (python -m jobassist serve-cloud), for example on a free
+# Hugging Face Space (Docker SDK). See HOSTING.md. No secrets are baked into this image.
 FROM python:3.12-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8080 \
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     JOBASSIST_SAMPLES=/app/samples
 
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY jobassist ./jobassist
 COPY samples ./samples
-# The optional Claude polish needs the anthropic SDK; build with --build-arg EXTRAS= to leave it out.
+# The optional Claude polish (with each visitor's own key) needs the anthropic SDK;
+# build with --build-arg EXTRAS= to leave it out.
 ARG EXTRAS=llm
 RUN pip install --no-cache-dir ".${EXTRAS:+[$EXTRAS]}"
 
-RUN useradd --uid 10001 --create-home app
-USER app
+# Hugging Face Spaces runs containers as uid 1000.
+RUN useradd --uid 1000 --create-home user
+USER user
 
-EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request,os;urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/healthz')"
-CMD ["jobassist", "serve-cloud"]
+EXPOSE 7860
+HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request,os;urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\") or 7860}/healthz')"
+CMD ["sh", "-c", "PORT=${PORT:-7860} exec jobassist serve-cloud"]

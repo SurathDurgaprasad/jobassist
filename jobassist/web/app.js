@@ -1,5 +1,7 @@
 /* JobAssist page logic. All analysis runs in the Python engine behind /api (jobassist/web.py);
-   this file only sends the text and draws the answers. */
+   this file only sends the text and draws the answers. The API may live elsewhere (config.js apiBase),
+   for example a Hugging Face Space behind a GitHub Pages copy of this page.
+   The visitor's Claude key is kept in this browser and sent only on AI requests (X-Anthropic-Key). */
 {
   const $ = (id) => document.getElementById(id);
   const escH = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -23,14 +25,31 @@
   const KIND = { required: "Required", "nice-to-have": "Nice to have", education: "Education" };
   const chip = (status, text) => { const [cls, word] = STATE[status] || ["listed", status]; return `<span class="chip c-${cls}">${ICON[cls]}${escH(text ?? word)}</span>`; };
 
+  const API_BASE = String((window.JOBASSIST_CONFIG && window.JOBASSIST_CONFIG.apiBase) || "").trim().replace(/\/+$/, "");
+  const apiUrl = (path) => API_BASE ? `${API_BASE}/${path}` : path;
   async function api(path, opts = {}) {
-    const r = await fetch(path, { ...opts, headers: { "content-type": "application/json", ...(opts.headers || {}) } });
+    const r = await fetch(apiUrl(path), { ...opts, headers: { "content-type": "application/json", ...(opts.headers || {}) } });
     const j = await r.json().catch(() => ({ error: "The server sent an unexpected answer." }));
     if (!r.ok) throw Object.assign(new Error(j.error || "Request failed"), { data: j, status: r.status });
     return j;
   }
 
-  let health = { mode: "free", gated: false, tracker: false };
+  let health = { server_key: false, tracker: false };
+
+  // ---- The visitor's Claude key. Session storage by default; local storage only when "Remember" is ticked.
+  // Never prefilled into the input, never logged, never put in a URL.
+  const KEY_NAME = "jobassist.claudeKey";
+  let memKey = "";   // used only when the browser blocks storage
+  const keyStore = {
+    get() { try { return localStorage.getItem(KEY_NAME) || sessionStorage.getItem(KEY_NAME) || ""; } catch { return memKey; } },
+    remembered() { try { return !!localStorage.getItem(KEY_NAME); } catch { return false; } },
+    set(k, remember) {
+      try { (remember ? localStorage : sessionStorage).setItem(KEY_NAME, k); (remember ? sessionStorage : localStorage).removeItem(KEY_NAME); }
+      catch { memKey = k; }
+    },
+    clear() { memKey = ""; try { localStorage.removeItem(KEY_NAME); sessionStorage.removeItem(KEY_NAME); } catch { /* storage blocked */ } },
+  };
+  const aiReady = () => !!keyStore.get() || !!health.server_key;
   let analysis = null, docs = null, mode = "rule", tab = "bullets", sample = null, seq = 0, filter = "all", firstPaint = true;
   let tailoredBullets = "";
 
@@ -88,18 +107,17 @@
     tab = t;
     tabBtns.forEach((b) => { const on = b.dataset.tab === t; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
     for (const p of ["bullets", "resume", "letter", "questions"]) $("p-" + p).hidden = p !== t;
-    $("modebar").hidden = !(health.mode === "llm" && t !== "questions");
-    $("codewrap").hidden = !(health.gated && mode === "ai");
+    $("modebar").hidden = t === "questions";
+    $("aibar").hidden = t === "questions";
   }
   const showMode = () => document.querySelectorAll("[data-mode]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.mode === mode)));
   document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.mode === "ai" && !aiReady()) { openKey(b, true); return; }
     mode = b.dataset.mode;
     showMode();
     setTab(tab);
-    if (mode === "ai" && health.gated && !$("accesscode").value.trim()) { $("accesscode").focus(); return; }
     generate();
   }));
-  $("accesscode").addEventListener("change", () => { if (mode === "ai") generate(); });
   async function copyText(text, what) {
     try { await navigator.clipboard.writeText(text); toast(what + " copied"); }
     catch { toast("Copy was blocked here. Select the text and copy it yourself."); }
@@ -107,7 +125,7 @@
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => {
     const text = $(b.dataset.copy).textContent;
     if (!text.trim()) { toast("Paste a resume and a job post first"); return; }
-    copyText(text, b.dataset.copy === "letterout" ? "Cover letter" : "Resume");
+    copyText(text, { letterout: "Cover letter", runcmds: "Commands" }[b.dataset.copy] || "Resume");
   }));
   $("copybullets").addEventListener("click", () => tailoredBullets ? copyText(tailoredBullets, "Bullets") : toast("Paste a resume and a job post first"));
   $("docx").addEventListener("click", () => {
@@ -162,14 +180,15 @@
   async function generate() {
     if (!analysis) return;
     const my = seq, ai = mode === "ai";
-    const wait = ai ? "Polishing with AI..." : "Writing...";
+    const key = ai ? keyStore.get() : "";
+    const wait = ai ? "Polishing with Claude..." : "Writing...";
     $("resumeout").textContent = wait;
     $("letterout").textContent = "";
     $("pairs").innerHTML = `<p class="empty">${wait}</p>`;
     for (const id of ["changes", "lettercheck", "bulletcheck"]) $(id).innerHTML = "";
     try {
       const d = await api("api/generate", { method: "POST", body: body({ llm: ai }),
-        headers: ai && health.gated ? { "x-access-code": $("accesscode").value.trim() } : {} });
+        headers: key ? { "X-Anthropic-Key": key } : {} });
       if (my !== seq) return;
       docs = d;
       $("resumeout").textContent = d.resume_md;
@@ -178,6 +197,7 @@
       $("lettercheck").innerHTML = guardNote(d.guard.cover_letter, d.source) + `<div class="note plain"><span>${d.letter_words} words.</span></div>`;
       renderBullets(d.resume_md);
       $("bulletcheck").innerHTML = guardNote(d.guard.tailored_resume, d.source);
+      if (d.notice) { mode = "rule"; showMode(); toast(d.notice); }
     } catch (e) {
       if (my !== seq) return;
       docs = null; tailoredBullets = "";
@@ -186,12 +206,15 @@
       $("pairs").innerHTML = "";
       const msg = `<div class="note bad">${ICON.no}<span>${escH(e.message)}${list.length ? `<br>Not in your resume: ${escH(list.join(", "))}` : ""}</span></div>`;
       $("changes").innerHTML = msg; $("lettercheck").innerHTML = msg; $("bulletcheck").innerHTML = msg;
-      if (ai) { mode = "rule"; showMode(); setTab(tab); toast(e.message); }
+      if (ai) {
+        mode = "rule"; showMode(); setTab(tab); toast(e.message);
+        if (e.status === 401) setKeyError("Anthropic did not accept this key. Paste it again, or remove it to use the template drafts.");
+      }
     }
   }
 
   const guardNote = (g, source) => g.ok
-    ? `<div class="note good">${ICON.ok}<span>Fact guard: ${g.checked_claims} claims checked (employers, titles, dates, numbers, skills, degrees). Every one is in your resume.${source === "llm" ? " AI-polished wording." : ""}</span></div>`
+    ? `<div class="note good">${ICON.ok}<span>Fact guard: ${g.checked_claims} claims checked (employers, titles, dates, numbers, skills, degrees). Every one is in your resume.${source === "llm" ? " Wording polished by Claude." : ""}</span></div>`
     : `<div class="note bad">${ICON.no}<span>Check before sending. Not found in your resume: ${escH(g.unsupported.map((c) => c.text).join(", "))}</span></div>`;
 
   function renderReadout() {
@@ -388,16 +411,87 @@
   }
   $("toastundo").addEventListener("click", () => { if (undoFn) undoFn(); undoFn = null; $("toast").hidden = true; });
 
-  // ---- Pricing and steps (proposed prices; payments are not switched on)
-  const PLANS = [
-    { name: "Free", price: "₹0", per: "", blurb: "Try it on your next application.", items: ["3 tailored applications a month", "Match score and gap report", "Rule-based resume and cover letter drafts", "Word download of the tailored resume"], cta: "Use it above", href: "#inputs" },
-    { name: "Pro", price: "₹299", per: "/month", blurb: "For an active job search.", items: ["40 AI-polished applications a month", "Every AI draft checked by the fact guard against your resume", "Application tracker with follow-up dates", "Follow-up reminders by email"], cta: "Coming soon", hot: true },
-    { name: "Pro yearly", price: "₹2,999", per: "/year", blurb: "Same as Pro, about two months free.", items: ["Everything in Pro", "Interview prep notes for each saved job", "Priority support"], cta: "Coming soon" },
+  // ---- Your Claude API key (dialog)
+  const dlg = $("keydlg");
+  let opener = null, polishAfterSave = false;
+  function renderKeyState() {
+    const own = !!keyStore.get();
+    const text = own ? "Using your key" : health.server_key ? "Using this server's key" : "Template mode: add your Claude key for AI-written results";
+    $("aistatetext").textContent = text;
+    $("aistate").classList.toggle("on", own || !!health.server_key);
+    $("aikey").textContent = own ? "Change key" : "Add your key";
+    $("keybtntext").textContent = own ? "Using your Claude key" : "Add your Claude key";
+    $("keybtn").classList.toggle("on", own);
+    $("freekey").textContent = own ? "Change your Claude key" : "Add your Claude key";
+    $("k-statetext").textContent = own ? "Using your key" + (keyStore.remembered() ? ", remembered on this device" : " until you close this tab") : "Template mode: no key saved";
+    $("k-state").classList.toggle("on", own);
+    $("k-remove").hidden = !own;
+  }
+  function setKeyError(msg) {
+    const inp = $("k-input");
+    $("k-error").textContent = msg || "";
+    $("k-error").hidden = !msg;
+    if (msg) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+  }
+  function openKey(from, polish = false) {
+    opener = from || document.activeElement;
+    polishAfterSave = polish;
+    $("k-input").value = "";
+    $("k-remember").checked = keyStore.remembered();
+    renderKeyState();
+    if (!dlg.open) dlg.showModal();
+    $("k-input").focus();
+  }
+  function closeKey() {
+    if (dlg.open) dlg.close();
+  }
+  dlg.addEventListener("close", () => {
+    $("k-input").value = ""; polishAfterSave = false;
+    if (opener && document.contains(opener)) opener.focus();
+  });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) closeKey(); });   // click on the backdrop
+  for (const id of ["keybtn", "aikey", "freekey"]) $(id).addEventListener("click", (e) => openKey(e.currentTarget));
+  $("k-close").addEventListener("click", closeKey);
+  $("k-input").addEventListener("input", () => { if (!$("k-error").hidden) setKeyError(""); });
+  $("k-input").addEventListener("blur", () => {
+    const v = $("k-input").value.trim();
+    if (v && !v.startsWith("sk-ant-")) setKeyError("That doesn't look like a Claude API key. Keys start with sk-ant-. Copy it again from the Claude Console.");
+  });
+  $("keyform").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("k-input").value.trim();
+    if (!v) { setKeyError("Paste your key first. It starts with sk-ant-."); $("k-input").focus(); return; }
+    if (!v.startsWith("sk-ant-") || /\s/.test(v)) { setKeyError("That doesn't look like a Claude API key. Keys start with sk-ant-. Copy it again from the Claude Console."); $("k-input").focus(); return; }
+    setKeyError("");
+    keyStore.set(v, $("k-remember").checked);
+    const polish = polishAfterSave;
+    renderKeyState();
+    closeKey();
+    toast($("k-remember").checked ? "Key saved on this device. Using your key." : "Key saved for this tab. Using your key.");
+    if (polish) { mode = "ai"; showMode(); setTab(tab); generate(); }
+  });
+  $("k-remove").addEventListener("click", () => {
+    keyStore.clear();
+    setKeyError("");
+    renderKeyState();
+    if (mode === "ai" && !aiReady()) { mode = "rule"; showMode(); generate(); }
+    toast("Key removed. Drafts are back to template mode.");
+    $("k-input").focus();
+  });
+  // Remember on this device: move a saved key between session and local storage right away.
+  $("k-remember").addEventListener("change", () => { const k = keyStore.get(); if (k) { keyStore.set(k, $("k-remember").checked); renderKeyState(); } });
+
+  // ---- Free and open source: what you get (all of it, for everyone)
+  const GETS = [
+    "A match score from 0 to 100 with a breakdown you can check",
+    "A gap table that quotes the exact resume line used as evidence",
+    "A tailored resume to copy or download as a Word file",
+    "A cover letter draft of 120 to 250 words",
+    "A fact guard on every draft, so nothing your resume doesn't prove gets in",
+    "An application tracker that stays on your own computer",
+    "Optional polish by Claude, with your own API key",
   ];
-  $("plans").innerHTML = PLANS.map((p) => `<div class="plan${p.hot ? " hot" : ""}">${p.hot ? '<span class="badge">Best for weekly applying</span>' : ""}
-    <h3>${p.name}</h3><div class="price">${p.price}<small>${p.per}</small></div><p class="muted">${p.blurb}</p>
-    <ul>${p.items.map((i) => `<li>${i}</li>`).join("")}</ul>
-    ${p.href ? `<a class="btn" href="${p.href}">${p.cta}</a>` : `<button class="btn" type="button" disabled aria-disabled="true">${p.cta}</button>`}</div>`).join("");
+  $("gets").innerHTML = GETS.map((g) => `<li>${ICON.ok}<span>${escH(g)}</span></li>`).join("");
 
   const STEPS = [
     ["Read the post", "Finds the required and nice-to-have skills, years, education, seniority and domain."],
@@ -409,12 +503,17 @@
 
   // ---- Start
   clearOut("Paste a resume and a job post");
+  renderKeyState();
   setTab(tab);
   api("api/health").then((h) => {
     health = h;
     for (const id of ["tracker", "navtracker", "save"]) $(id).hidden = !h.tracker;
     if (h.tracker) loadTracker().catch(trackerError);
+    renderKeyState();
     setTab(tab);
-  }).catch(() => toast("The server is not answering. Start it with: python -m jobassist serve"));
-  $("loadsample").click();
+    $("loadsample").click();
+  }).catch(() => {
+    $("offline").hidden = false;
+    setStatus("The engine is not connected", "bad");
+  });
 }

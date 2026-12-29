@@ -1,40 +1,75 @@
-# jobassist
+# JobAssist
 
-A resume and job-post assistant with a command line and a web app. It runs locally and offline by
-default; the same engine can be hosted (see [HOSTING.md](HOSTING.md)). Give it a resume (`.txt`, `.md` or `.docx`) and a job post (`.txt` or `.md`). It produces:
+**Fit your resume to each job post, without inventing anything.** Free and open source.
+
+<!-- Add a screenshot here: docs/screenshot.png (the web app with the sample loaded). -->
+
+**Live demo:** coming soon (link placeholder).
+
+Give JobAssist a resume and a job post. It gives you a match score you can check, the gaps that
+matter, a tailored resume and a cover letter draft. A fact guard checks every draft against your
+resume, so a claim your resume doesn't support is blocked, never added. It has a web app and a
+command line, runs on your own computer, and is deterministic by default.
+
+## Features
 
 1. **A match score from 0 to 100** with a breakdown you can check: required skills, nice-to-have skills, years of experience, education and certifications, domain keywords, and seniority. Skills are matched through a taxonomy of synonyms, so "JS" counts as JavaScript and "Selenium WebDriver" counts as Selenium.
 2. **A gap table** with one row per job requirement: status (met, partially met or missing), the exact resume line used as evidence, and a suggestion. A suggestion for a missing skill always says to learn it or add it *only if true*. It never says "add X".
 3. **A tailored resume** in `.md` and `.docx`. It reorders and emphasises your existing bullets and uses the job's own wording only for things the resume already shows.
 4. **A cover letter** of 120 to 250 words with no placeholders left in it.
-5. **An application tracker**: a local SQLite database with `add`, `list`, `update` and `export` commands (xlsx and csv), plus an offline HTML dashboard.
+5. **An application tracker**: a local SQLite database with `add`, `list`, `update` and `export` commands (xlsx and csv), an offline HTML dashboard, and the same tracker in the local web app.
+6. **A fact guard** on the tailored resume and the cover letter. It extracts every claim (employers, titles, dates, numbers and metrics, skills, degrees, certifications, full role lines) and checks each one against the source resume. A single unsupported claim stops generation, and nothing is written to disk.
+7. **Optional polish by Claude**, with your own Anthropic API key. Its output goes through the same fact guard.
 
-A **fact guard** checks both the tailored resume and the cover letter. It extracts every claim (employers, titles, dates, numbers and metrics, skills, degrees, certifications, full role lines) and checks each one against the source resume. A single unsupported claim stops generation, and nothing is written to disk.
+Every feature is free for everyone. There are no accounts, plans or limits beyond a per-visitor rate
+limit on the Claude polish of a hosted server.
 
-Everything runs locally and is deterministic by default. Rewriting with an LLM is optional and off unless you turn it on, and its output goes through the same fact guard.
+## Bring your own Claude key
 
-## Setup (Windows, Python 3.14)
+The score, the gap table and the rule-based (template) drafts need no key. To have Claude polish the
+wording in the web app, open **Your Claude API key** (top right), paste a key from
+[platform.claude.com/settings/keys](https://platform.claude.com/settings/keys) and choose
+**Polish with Claude**.
 
-```powershell
-cd jobassist
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements-dev.txt
-```
+- Your key stays in your browser: in session storage (forgotten when you close the tab), or in local
+  storage if you tick **Remember on this device**. **Remove key** deletes it.
+- It is sent only with your own AI requests, in the `X-Anthropic-Key` header, never in a web address.
+  The server builds an Anthropic client from it for that one request and never stores, logs or
+  returns it.
+- Without a key the page works in template mode and says so.
+- Your Claude usage is billed to your own Anthropic account. The default model is `claude-opus-5-5`
+  (`JOBASSIST_MODEL` changes it).
+- A hosted server ignores its own `ANTHROPIC_API_KEY` unless its owner sets `USE_SERVER_KEY=1`, so a
+  public demo never spends the host's money. The CLI and the local app do use `ANTHROPIC_API_KEY`.
+
+## Run it locally
+
+Needs Python 3.11 or newer.
 
 Linux / macOS:
 
 ```bash
+git clone https://github.com/SurathDurgaprasad/jobassist.git
 cd jobassist
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m jobassist serve        # web app on http://127.0.0.1:8790
 ```
 
-On Linux/macOS use `$py = .venv/bin/python` (or just `.venv/bin/python`) in the examples below, and
-`/` instead of `\` in paths.
+Windows (PowerShell):
 
-Dependencies are `python-docx`, `openpyxl` and `pytest`, plus `anthropic`, which is needed only for `--llm`. All of them install into `.venv`. All of them installed on Python 3.14 without needing a substitute.
+```powershell
+git clone https://github.com/SurathDurgaprasad/jobassist.git
+cd jobassist
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m jobassist serve
+```
 
-## Usage
+Dependencies are `python-docx`, `openpyxl` and `pytest`, plus `anthropic`, which is needed only for
+the Claude polish. The local web app only listens on 127.0.0.1 and includes the tracker.
+
+### Command line
 
 ```powershell
 $py = ".venv\Scripts\python"
@@ -56,32 +91,19 @@ $py = ".venv\Scripts\python"
 & $py -m jobassist track dashboard --out data\dashboard.html
 ```
 
-### Web app
-
-```powershell
-& $py -m jobassist serve            # http://127.0.0.1:8790
-```
-
-The page (pricing, privacy draft and the tool, from the first web build) sends the pasted resume and
-job post to the local server, which runs the same engine as the CLI: match score with its breakdown,
-gap table with evidence lines, tailored resume (copy or download as .docx), cover letter and the fact
-guard's result for both. The tracker on the page is the same SQLite database as `jobassist track`
-(`JOBASSIST_DB`). When `ANTHROPIC_API_KEY` is set, a "Pro (polish with AI)" switch appears; its drafts
-go through the same fact guard. The local app only listens on 127.0.0.1.
-
-`python -m jobassist serve-cloud` is the hosted mode used by the `Dockerfile`: it listens on
-`0.0.0.0:$PORT`, keeps no data (no tracker), and turns the AI polish on only when
-`JOBASSIST_PRO_ACCESS_CODE` is set as well. See [HOSTING.md](HOSTING.md).
-
-API: `GET /api/health`, `GET /api/sample`, `POST /api/analyze` and `POST /api/generate` with
-`{"resume": "...", "job": "...", "llm": false}`, and `/api/tracker` (local only). Details are in the
-docstring of `jobassist/web.py`.
+On Linux/macOS use `.venv/bin/python` for `$py`, and `/` instead of `\` in paths.
 
 `--today YYYY-MM-DD` fixes the reference date used for "Present" in role dates, so results can be reproduced.
 
 Exit codes: `0` means success. `1` means bad input (missing file, unknown tracker id, invalid value). `2` means a usage problem, such as `--llm` without a key. `3` means the fact guard blocked the output.
 
-### Input format
+### Web API
+
+`GET /api/health`, `GET /api/sample`, `POST /api/analyze` and `POST /api/generate` with
+`{"resume": "...", "job": "...", "llm": false}` (with `"llm": true`, send the key in `X-Anthropic-Key`),
+and `/api/tracker` (local app only). Details are in the docstring of `jobassist/web.py`.
+
+## Input format
 
 The parser accepts markdown headings (`## Experience`), ALL-CAPS headings (`EXPERIENCE`) and docx heading styles. Role lines need a date range, for example:
 
@@ -90,22 +112,42 @@ The parser accepts markdown headings (`## Experience`), ALL-CAPS headings (`EXPE
 
 Bullets start with `-`, `*` or `•`. In job posts, the parser looks for a `Company:` line and for sections named like Requirements, Nice to have, Education and About.
 
+## Run the tests
+
+```bash
+.venv/bin/python -m pytest -q        # Windows: .venv\Scripts\python -m pytest -q
+```
+
+The tests make no network calls. See [TESTING.md](TESTING.md).
+
+## Deploy for free
+
+- **Backend and page: Hugging Face Spaces** (Docker SDK, free CPU basic). `python -m jobassist
+  serve-cloud` runs in the `Dockerfile` on port 7860, keeps no data and has no tracker.
+  `hf-space/README.md` is the Space's README and `.github/workflows/deploy-hf-space.yml` pushes the
+  repository to the Space (needs the `HF_TOKEN` secret and the `HF_SPACE` variable).
+- **Static copy of the page: GitHub Pages.** `.github/workflows/pages.yml` publishes `jobassist/web/`
+  and writes `config.js` from the repository variable `JOBASSIST_API_BASE` (your Space address).
+  With `apiBase` empty, the page calls the server it was loaded from.
+
+Step by step, with every setting: [HOSTING.md](HOSTING.md).
+
 ## Environment variables
 
 Every variable is optional. See `.env.example`. Secrets are read only from the environment and are never hardcoded.
 
 | Variable | Used for |
 |---|---|
-| `ANTHROPIC_API_KEY` | Needed only for `generate --llm`. |
-| `JOBASSIST_MODEL` | Model override for `--llm`. The default is `claude-opus-5-5`. |
+| `ANTHROPIC_API_KEY` | CLI `generate --llm` and the local app's Claude polish. Ignored by `serve-cloud` unless `USE_SERVER_KEY=1`. |
+| `USE_SERVER_KEY` | `serve-cloud`: set to `1` to let the server's key pay for visitors without one. Off by default. |
+| `JOBASSIST_MODEL` | Model for the Claude polish. The default is `claude-opus-5-5`. |
 | `JOBASSIST_DB` | Path to the tracker database. The default is `data/tracker.db`. |
-| `JOBASSIST_PRO_ACCESS_CODE` | Web app: access code for the AI polish. Required for it on a hosted server. |
-| `JOBASSIST_FREE_ONLY` | Web app: set to `1` to keep the AI polish off even when a key is set. |
 | `JOBASSIST_SAMPLES` | Web app: folder with the sample resume and job post (default: `samples/` in the repo). |
-| `PORT` | `serve-cloud`: port to listen on (default 8080). |
-| `JOBASSIST_ACCESS_LOG` | Web app: set to anything to print request lines (never request bodies). |
+| `JOBASSIST_CORS_ORIGINS` | `serve-cloud`: extra origins allowed to call the API (GitHub Pages and localhost always are). |
+| `PORT` | `serve-cloud`: port to listen on (default 7860). |
+| `JOBASSIST_ACCESS_LOG` | Web app: set to anything to print request lines (never headers or bodies). |
 
-## Architecture
+## Project structure
 
 ```
 jobassist/
@@ -119,11 +161,16 @@ jobassist/
   llm.py        Rewriter interface: NoOpRewriter (default) and AnthropicRewriter (optional, client can be injected)
   tracker.py    SQLite store, csv/xlsx export, offline HTML dashboard
   pipeline.py   analyze(), analyze_text(), build_documents() and generate(); both documents pass the guard before anything is written
-  web.py        stdlib web server: the page in web/ plus a JSON API over pipeline.py and tracker.py
-  web/          index.html, app.js, styles.css, privacy.html (the page only draws what the API returns)
+  web.py        stdlib web server: the page in web/ plus a JSON API over pipeline.py and tracker.py; per-request visitor key; CORS
+  web/          index.html, app.js, config.js (apiBase), styles.css, privacy.html (the page only draws what the API returns)
   report.py     markdown and text rendering of the score and the gap table
   cli.py        argparse entry point (python -m jobassist)
 ```
+
+Also: `tests/` (pytest), `samples/` (fictional resumes and job posts), `examples/` (a full sample run),
+`hf-space/` (Hugging Face Space README), `.github/workflows/` (tests, Pages, Space deploy).
+
+## How the score and the fact guard decide
 
 Score weights are required skills 35, years 20, seniority 15, nice-to-have 10, education and certifications 10, and domain 10. If a component doesn't apply (for example, the job states no number of years), it is marked n/a and the remaining weights are scaled back up to 100.
 
@@ -138,13 +185,9 @@ How the fact guard decides (it is conservative on purpose):
 - A full role line (title, employer and date range) must match a source role exactly.
 - The target company and job title are allowlisted, so the letter can name the employer you are applying to.
 
-**LLM option.** `AnthropicRewriter` calls `client.beta.messages.create` with `claude-opus-5-5`, low effort, and the server-side refusal fallback (`fallbacks="default"`). Its system prompt forbids adding any facts. If the model refuses, the original text is kept. Tests inject a fake client, so no test makes a network call.
+**Claude polish.** `AnthropicRewriter` calls `client.beta.messages.create` with `claude-opus-5-5`, low effort, and the server-side refusal fallback (`fallbacks="default"`). Its system prompt forbids adding any facts. If the model refuses, the original text is kept. Tests inject a fake client, so no test makes a network call.
 
-**Docx.** The output is built with python-docx so the project needs only Python. The docx skill's default tool is docx-js, but using it would have added a Node dependency. The layout is a single column with standard headings and real bold runs, which suits screening software.
-
-## Tests
-
-See [TESTING.md](TESTING.md): `.venv\Scripts\python -m pytest` (Linux/macOS: `.venv/bin/python -m pytest`).
+**Docx.** The output is built with python-docx, so the project needs only Python. The layout is a single column with standard headings and real bold runs, which suits screening software.
 
 ## Sample data
 
@@ -156,17 +199,16 @@ Every person, employer, phone number and email below is made up (phone numbers f
 
 `examples/` holds a full sample run: three `generate` outputs, one poor-fit `analyze`, and a tracker export with its dashboard.
 
-## Plans and prices (proposed, not on sale)
+## Contributing
 
-Free (3 tailored applications a month, rule-based drafts), Pro ₹299 a month (40 AI-polished
-applications) and Pro yearly ₹2,999. Payments, accounts and quotas are not built yet.
-
-## Going live
-
-Hosting is prepared in [HOSTING.md](HOSTING.md) (Cloud Run in Mumbai). Still needed: accounts and
-quotas, payments, a server-side tracker per account, a reviewed privacy policy and terms (the page
-has a draft at `jobassist/web/privacy.html`), and a contact address.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Never paste a real
+resume or an API key into an issue.
 
 ## Safety
 
-jobassist never submits applications, sends email or needs an account. The only network call it can make is the optional Claude request (`--llm`, or the web app's AI polish) to the Anthropic API.
+JobAssist never submits applications, sends email or needs an account. The only network call it can
+make is the optional Claude request (`--llm`, or Polish with Claude in the web app) to the Anthropic API.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

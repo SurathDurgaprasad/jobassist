@@ -1,30 +1,37 @@
 """Web app: the browser UI (jobassist/web/) over the same Python engine as the CLI.
 
 Standard library only. ``python -m jobassist serve`` runs it on 127.0.0.1 with the SQLite
-tracker switched on. ``python -m jobassist serve-cloud`` is the hosted mode (container): it
-listens on 0.0.0.0:$PORT, keeps no data (the tracker is off until accounts exist), and only
-turns on the optional Claude rewrite when ANTHROPIC_API_KEY is set, behind
-JOBASSIST_PRO_ACCESS_CODE and a per-visitor rate limit.
+tracker switched on. ``python -m jobassist serve-cloud`` is the hosted mode (container, for
+example a Hugging Face Space): it listens on 0.0.0.0:$PORT (default 7860) and keeps no data
+(the tracker is only in the local app).
+
+Every feature is free. The optional Claude polish uses the visitor's own Anthropic API key,
+sent by the page in the ``X-Anthropic-Key`` header on that request only. The server builds a
+client from it for that one request and never stores, logs or returns it. Without the header
+the drafts are the rule-based (template) ones. A server-wide ANTHROPIC_API_KEY is used by the
+local app; the hosted mode ignores it unless USE_SERVER_KEY=1 is set, so a public demo never
+spends the host's money.
 
 API (JSON in and out):
 
-  GET  /api/health                 {"ok", "mode": "free"|"llm", "gated", "tracker"}
+  GET  /api/health                 {"ok", "server_key", "tracker"}
   GET  /api/sample                 the fictional sample resume and job post
   POST /api/analyze                {resume, job, today?} -> score, components, gaps
   POST /api/generate               {resume, job, llm?, today?} -> tailored resume, cover letter,
-                                   fact-guard reports, .docx (base64); 422 if the guard blocks
+                                   fact-guard reports, .docx (base64); 422 if the guard blocks.
+                                   With llm: true, header X-Anthropic-Key: the visitor's key.
   GET  /api/tracker                rows and statuses (local mode only)
   POST /api/tracker                add a row;  POST /api/tracker/<id> update;  DELETE /api/tracker/<id>
 
-Resume and job text are never written to disk or to the log.
+Resume and job text, and API keys, are never written to disk or to the log.
 """
 from __future__ import annotations
 
 import base64
-import hmac
 import json
 import mimetypes
 import os
+import re
 import threading
 import time
 from datetime import date, datetime
@@ -35,7 +42,7 @@ from typing import Callable
 from urllib.parse import unquote, urlparse
 
 from .factguard import FactGuardError
-from .llm import NoOpRewriter, Rewriter, get_rewriter
+from .llm import DEFAULT_MODEL, AnthropicRewriter, NoOpRewriter, Rewriter, get_rewriter
 from .pipeline import analyze_text, build_documents, docx_name
 from .tailor import docx_bytes
 from .tracker import STATUSES, Tracker
@@ -43,6 +50,11 @@ from .tracker import STATUSES, Tracker
 MAX_BODY = 200_000          # characters of resume + job post JSON
 MIN_TEXT = 40
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
+KEY_HEADER = "X-Anthropic-Key"
+MAX_KEY = 300
+# Pages front end and local development may call the API from another origin.
+CORS_ORIGINS = ("https://surathdurgaprasad.github.io",)
+CORS_LOCAL = re.compile(r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$")
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_RESUME = "resumes/qa_engineer_meera_kalvani.md"
 SAMPLE_JOB = "jobs/senior_qa_automation_nimbuscart.md"
@@ -91,38 +103,54 @@ def _today(body: dict) -> date | None:
         raise ApiError(400, "today must be YYYY-MM-DD") from None
 
 
+def _clean_key(value: str | None) -> str | None:
+    """The visitor's key from the header, or None. Never logged or echoed."""
+    if value is None:
+        return None
+    key = value.strip()
+    if not key:
+        return None
+    if len(key) > MAX_KEY or not all(33 <= ord(c) < 127 for c in key):
+        raise ApiError(400, "That doesn't look like a Claude API key. Copy it again from the Claude Console.")
+    return key
+
+
+def _rewriter_for_key(key: str) -> Rewriter:
+    """A rewriter with its own client for one request. The key lives only as long as this object."""
+    return AnthropicRewriter(api_key=key, model=os.environ.get("JOBASSIST_MODEL") or DEFAULT_MODEL)
+
+
 def _label(score: int) -> str:
     return "Strong match" if score >= 80 else "Good match" if score >= 60 else "Partial match" if score >= 40 else "Weak match"
 
 
 class App:
     def __init__(self, tracker_db: str | Path | None = None, rewriter_factory: Callable[[], Rewriter] | None = None,
-                 access_code: str | None = None, rate_limit: RateLimit | None = None,
-                 samples_dir: str | Path | None = None):
+                 rate_limit: RateLimit | None = None, samples_dir: str | Path | None = None,
+                 key_rewriter: Callable[[str], Rewriter] | None = None, cors_origins: tuple[str, ...] = CORS_ORIGINS):
         self.tracker = Tracker(tracker_db) if tracker_db else None
-        self.rewriter_factory = rewriter_factory   # None: the Claude rewrite is off
-        self.access_code = access_code or None
+        self.rewriter_factory = rewriter_factory   # server-wide key; None: only visitors' own keys
+        self.key_rewriter = key_rewriter or _rewriter_for_key
         self.rate = rate_limit or RateLimit()
         self.samples = Path(samples_dir) if samples_dir else ROOT / "samples"
+        self.cors_origins = cors_origins
 
     @classmethod
     def from_env(cls, hosted: bool) -> "App":
         factory = None
-        if os.environ.get("ANTHROPIC_API_KEY") and os.environ.get("JOBASSIST_FREE_ONLY") != "1":
+        use_server_key = not hosted or os.environ.get("USE_SERVER_KEY") == "1"
+        if os.environ.get("ANTHROPIC_API_KEY") and use_server_key:
             factory = lambda: get_rewriter(True)  # noqa: E731
-        code = os.environ.get("JOBASSIST_PRO_ACCESS_CODE")
-        if hosted and factory and not code:
-            print("ANTHROPIC_API_KEY is set but JOBASSIST_PRO_ACCESS_CODE is not: the AI rewrite stays off "
-                  "on a hosted server until an access code is set.", flush=True)
-            factory = None
         db = None if hosted else os.environ.get("JOBASSIST_DB", os.path.join("data", "tracker.db"))
-        return cls(db, factory, code,
-                   samples_dir=os.environ.get("JOBASSIST_SAMPLES"))
+        extra = tuple(o.strip().rstrip("/") for o in os.environ.get("JOBASSIST_CORS_ORIGINS", "").split(",") if o.strip())
+        return cls(db, factory, samples_dir=os.environ.get("JOBASSIST_SAMPLES"), cors_origins=CORS_ORIGINS + extra)
+
+    def cors_allowed(self, origin: str) -> bool:
+        return bool(origin) and (origin in self.cors_origins or bool(CORS_LOCAL.match(origin)))
 
     # ---- API ------------------------------------------------------------------
     def health(self) -> dict:
-        return {"ok": True, "mode": "llm" if self.rewriter_factory else "free",
-                "gated": bool(self.rewriter_factory and self.access_code), "tracker": self.tracker is not None}
+        return {"ok": True, "server_key": self.rewriter_factory is not None, "tracker": self.tracker is not None}
 
     def sample(self) -> dict:
         try:
@@ -141,17 +169,23 @@ class App:
                 "counts": counts,
                 "do_not_claim": [g.requirement for g in gaps if g.status == "missing" and g.kind != "education"]}
 
-    def generate(self, body: dict, client_ip: str, code: str | None) -> dict:
+    def generate(self, body: dict, client_ip: str, api_key: str | None = None) -> dict:
         resume_text, job_text, today = _text(body, "resume"), _text(body, "job"), _today(body)
         rewriter: Rewriter = NoOpRewriter()
+        source, notice = "rules", None
+        key = _clean_key(api_key)
         if body.get("llm"):
-            if not self.rewriter_factory:
-                raise ApiError(503, "The AI rewrite is not switched on for this server.")
-            if self.access_code and not hmac.compare_digest((code or "").encode(), self.access_code.encode()):
-                raise ApiError(401, "That access code isn't right.")
-            if not self.rate.allow(client_ip):
-                raise ApiError(429, "Too many AI rewrites in the last minute. Try again shortly.")
-            rewriter = self.rewriter_factory()
+            if key or self.rewriter_factory:
+                if not self.rate.allow(client_ip):
+                    raise ApiError(429, "Too many AI rewrites in the last minute. Try again shortly.")
+                try:
+                    rewriter = self.key_rewriter(key) if key else self.rewriter_factory()
+                except ImportError:
+                    raise ApiError(503, "This server is missing the anthropic package, so the AI polish is off. "
+                                        "Use the template drafts.") from None
+                source = "llm"
+            else:
+                notice = "Template mode: add your Claude key for AI-written results."
         resume, job, match, gaps = analyze_text(resume_text, job_text, today)
         try:
             docs = build_documents(resume, job, match, gaps, rewriter)
@@ -159,8 +193,19 @@ class App:
             raise ApiError(422, "The fact guard blocked this draft: it had claims your resume does not support. "
                                 "Nothing was produced.",
                            unsupported=[{"kind": c.kind, "text": c.text} for c in e.report.unsupported]) from None
+        except Exception as e:  # noqa: BLE001 - a Claude call failed; never echo its text (it could hold the key)
+            if source != "llm":
+                raise
+            status = getattr(e, "status_code", None)
+            if status == 401 or type(e).__name__ == "AuthenticationError":
+                raise ApiError(401, "Anthropic did not accept that API key. Check it in Your Claude API key, "
+                                    "or switch to template drafts.") from None
+            if status == 429:
+                raise ApiError(429, "Anthropic is rate limiting your key. Wait a minute and try again.") from None
+            raise ApiError(502, "The request to Claude failed, so nothing was polished. Try again, "
+                                "or use the template drafts.") from None
         t, letter = docs["tailored"], docs["letter"]
-        return {"score": match.total, "source": "llm" if body.get("llm") else "rules",
+        return {"score": match.total, "source": source, "notice": notice,
                 "resume_md": t.markdown, "letter": letter.text, "letter_words": letter.word_count,
                 "match_report_md": docs["files"]["match_report.md"],
                 "guard": {"tailored_resume": t.guard_report.to_dict(), "cover_letter": letter.guard_report.to_dict()},
@@ -168,7 +213,8 @@ class App:
 
     def tracker_call(self, method: str, rest: str, body: dict) -> dict:
         if self.tracker is None:
-            raise ApiError(403, "The tracker is only on in the local app until accounts exist.")
+            raise ApiError(403, "The tracker is only in the app you run on your own computer "
+                                "(python -m jobassist serve).")
         if method == "GET" and not rest:
             return {"rows": self.tracker.list(), "statuses": STATUSES}
         fields = {k: body.get(k) for k in ("company", "role", "date_applied", "status", "next_follow_up",
@@ -212,11 +258,27 @@ def make_handler(app: App):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "same-origin")
+            self._cors()
             if ctype.startswith("text/html"):
                 self.send_header("X-Frame-Options", "DENY")
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(data)
+
+        def _cors(self):
+            origin = self.headers.get("Origin", "")
+            if app.cors_allowed(origin):
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", f"Content-Type, {KEY_HEADER}")
+                self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Vary", "Origin")
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self._cors()
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def _body(self) -> dict:
             n = int(self.headers.get("Content-Length") or 0)
@@ -232,8 +294,8 @@ def make_handler(app: App):
             return data
 
         def _client_ip(self) -> str:
-            # Cloud Run appends the address it saw to X-Forwarded-For; earlier entries come from the
-            # visitor and can be made up, so the rate limit keys on the last one.
+            # The hosting proxy appends the address it saw to X-Forwarded-For; earlier entries come
+            # from the visitor and can be made up, so the rate limit keys on the last one.
             fwd = [p.strip() for p in self.headers.get("X-Forwarded-For", "").split(",") if p.strip()]
             return fwd[-1] if fwd else self.client_address[0]
 
@@ -247,14 +309,14 @@ def make_handler(app: App):
                     return self._send(200, app.analyze(self._body()))
                 if path == "/api/generate" and method == "POST":
                     return self._send(200, app.generate(self._body(), self._client_ip(),
-                                                        self.headers.get("X-Access-Code")))
+                                                        self.headers.get(KEY_HEADER)))
                 if path == "/api/tracker" or path.startswith("/api/tracker/"):
                     body = self._body() if method in ("POST",) else {}
                     return self._send(200, app.tracker_call(method, path[len("/api/tracker"):].strip("/"), body))
                 raise ApiError(404, "Not found")
             except ApiError as e:
                 return self._send(e.status, {"error": e.message, **e.extra})
-            except Exception:  # noqa: BLE001 - never echo internals or the user's text
+            except Exception:  # noqa: BLE001 - never echo internals, the user's text or a key
                 return self._send(500, {"error": "Something went wrong. Try again."})
 
         def do_GET(self):
@@ -279,7 +341,7 @@ def make_handler(app: App):
         def do_DELETE(self):
             self._api("DELETE", urlparse(self.path).path)
 
-        def log_message(self, fmt, *args):  # request lines only, and only when asked
+        def log_message(self, fmt, *args):  # request lines only (never headers or bodies), and only when asked
             if os.environ.get("JOBASSIST_ACCESS_LOG"):
                 super().log_message(fmt, *args)
 
@@ -296,7 +358,8 @@ def serve(host: str = "127.0.0.1", port: int = 8790, hosted: bool = False) -> No
     app = App.from_env(hosted)
     srv = make_server(app, host, port)
     h = app.health()
-    print(f"jobassist on http://{host}:{srv.server_address[1]}  (AI rewrite: {h['mode']}, "
+    print(f"jobassist on http://{host}:{srv.server_address[1]}  (AI polish: visitors' own keys"
+          f"{' or the server key' if h['server_key'] else ''}, "
           f"tracker: {'on' if h['tracker'] else 'off'})", flush=True)
     try:
         srv.serve_forever()
@@ -305,4 +368,4 @@ def serve(host: str = "127.0.0.1", port: int = 8790, hosted: bool = False) -> No
 
 
 def serve_from_env() -> None:
-    serve(os.environ.get("JOBASSIST_HOST", "0.0.0.0"), int(os.environ.get("PORT", "8080")), hosted=True)
+    serve(os.environ.get("JOBASSIST_HOST", "0.0.0.0"), int(os.environ.get("PORT") or "7860"), hosted=True)
