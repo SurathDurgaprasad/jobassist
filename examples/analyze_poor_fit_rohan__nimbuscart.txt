@@ -1,0 +1,32 @@
+Match score: 32/100
+
+  Required skills                0.0  0 of 8 skill requirements found in the resume; not found: Selenium, JavaScript, Test Automation, API testing, Postman or REST Assured, CI/CD, Jenkins or GitHub Actions, Agile
+  Nice-to-have skills            0.0  0 of 5 skill requirements found in the resume; not found: Playwright or Cypress, Performance Testing, JMeter, Docker, Kubernetes
+  Years of experience           20.0  Dated roles add up to about 7.6 years; the job asks for 5+ years.
+  Education / certifications     5.0  degree: job asks for bachelor's, resume shows bachelor's; certifications: 0 of 1 found (ISTQB)
+  Domain keywords                0.0  0 of 2 domain keywords found: retail (no), ecommerce (no)
+  Seniority                      7.5  Job level 'senior' (from title 'Senior QA Automation Engineer'); latest resume title 'Data Analyst' reads as 'mid'.
+
+Gaps:
+  [met] (required) 5+ years of experience in software testing
+      evidence: "Junior Data Analyst, Trellisway Logistics, Jun 2019 - Feb 2021"
+      suggestion: Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly.
+  [missing] (required) Strong experience with Selenium and JavaScript test automation
+      suggestion: Not found in your resume: Selenium, JavaScript, Test Automation. Learn or add it only if true; if you have related experience, describe that honestly instead.
+  [missing] (required) Experience with API testing using Postman or REST Assured
+      suggestion: Not found in your resume: API testing, Postman or REST Assured. Learn or add it only if true; if you have related experience, describe that honestly instead.
+  [missing] (required) CI/CD experience with Jenkins or GitHub Actions
+      suggestion: Not found in your resume: CI/CD, Jenkins or GitHub Actions. Learn or add it only if true; if you have related experience, describe that honestly instead.
+  [missing] (required) Experience working in Agile teams
+      suggestion: Not found in your resume: Agile. Learn or add it only if true; if you have related experience, describe that honestly instead.
+  [missing] (nice-to-have) Experience with Playwright or Cypress
+      suggestion: Not found in your resume: Playwright or Cypress. Learn or add it only if true; if you have related experience, describe that honestly instead.
+  [missing] (nice-to-have) Performance testing with JMeter
+      suggestion: Not found in your resume: Performance Testing, JMeter. Learn or add it only if true; if you have related experience, describe that honestly instead.
+  [missing] (nice-to-have) Docker and Kubernetes basics
+      suggestion: Not found in your resume: Docker, Kubernetes. Learn or add it only if true; if you have related experience, describe that honestly instead.
+  [met] (education) Bachelor's degree in Computer Science or a related field
+      evidence: "B.Sc in Statistics, Riverside College of Science, 2019"
+      suggestion: Already supported. Keep it visible in your Education or Certifications section.
+  [missing] (education) ISTQB certification is a plus
+      suggestion: Not found in your resume: ISTQB. Learn or add it only if true; if you have related experience, describe that honestly instead.

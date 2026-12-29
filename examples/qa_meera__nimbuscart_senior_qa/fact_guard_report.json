@@ -1,0 +1,326 @@
+{
+  "tailored_resume": {
+    "ok": true,
+    "checked_claims": 47,
+    "unsupported": [],
+    "claims": [
+      {
+        "kind": "skill",
+        "text": "test automation",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "regression suites",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "CI pipelines",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Selenium",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "JavaScript",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "API testing",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Postman",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "REST Assured",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Jenkins",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Agile",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Java",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Python",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "TestNG",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Cucumber",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Git",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Jira",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "SQL",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Appium",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Mentored",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "manual and exploratory testing",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Android",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "iOS",
+        "supported": true
+      },
+      {
+        "kind": "certification",
+        "text": "ISTQB",
+        "supported": true
+      },
+      {
+        "kind": "certification",
+        "text": "ISTQB Certified Tester Foundation Level",
+        "supported": true
+      },
+      {
+        "kind": "degree",
+        "text": "B.Tech in Computer Science",
+        "supported": true
+      },
+      {
+        "kind": "title",
+        "text": "QA Engineer",
+        "supported": true
+      },
+      {
+        "kind": "title",
+        "text": "Senior QA Engineer",
+        "supported": true
+      },
+      {
+        "kind": "employer",
+        "text": "Quantaloop Systems Pvt Ltd",
+        "supported": true
+      },
+      {
+        "kind": "title",
+        "text": "QA Engineer",
+        "supported": true
+      },
+      {
+        "kind": "employer",
+        "text": "Zorbitek Labs",
+        "supported": true
+      },
+      {
+        "kind": "employer",
+        "text": "Westbrook Institute of Technology",
+        "supported": true
+      },
+      {
+        "kind": "date",
+        "text": "Jan 2022",
+        "supported": true
+      },
+      {
+        "kind": "date",
+        "text": "Jul 2018",
+        "supported": true
+      },
+      {
+        "kind": "date",
+        "text": "Dec 2021",
+        "supported": true
+      },
+      {
+        "kind": "date",
+        "text": "2018",
+        "supported": true
+      },
+      {
+        "kind": "date",
+        "text": "2019",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "91",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "90000",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "00011",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "35",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "420",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "6 hours",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "90",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "3",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "600+",
+        "supported": true
+      },
+      {
+        "kind": "role",
+        "text": "Senior QA Engineer \u2014 Quantaloop Systems Pvt Ltd | Jan 2022 \u2013 Present",
+        "supported": true
+      },
+      {
+        "kind": "role",
+        "text": "QA Engineer \u2014 Zorbitek Labs | Jul 2018 \u2013 Dec 2021",
+        "supported": true
+      }
+    ]
+  },
+  "cover_letter": {
+    "ok": true,
+    "checked_claims": 15,
+    "unsupported": [],
+    "claims": [
+      {
+        "kind": "skill",
+        "text": "test automation",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "REST Assured",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "API tests",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Selenium WebDriver",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "TestNG",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "regression suite",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "JavaScript",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Postman",
+        "supported": true
+      },
+      {
+        "kind": "title",
+        "text": "Senior QA Engineer",
+        "supported": true
+      },
+      {
+        "kind": "employer",
+        "text": "Quantaloop Systems Pvt Ltd",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "35",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "420",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "91",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "90000",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "00011",
+        "supported": true
+      }
+    ]
+  }
+}

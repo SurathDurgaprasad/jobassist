@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jobassist"
+version = "0.1.0"
+description = "Resume + job post assistant: explainable match score, gap table, fact-guarded tailored resume and cover letter, application tracker."
+requires-python = ">=3.11"
+dependencies = ["python-docx>=1.2", "openpyxl>=3.1"]
+
+[project.optional-dependencies]
+llm = ["anthropic>=2.0"]
+dev = ["pytest>=9"]
+
+[project.scripts]
+jobassist = "jobassist.cli:main"
+
+[tool.setuptools]
+packages = ["jobassist"]
+
+[tool.setuptools.package-data]
+jobassist = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

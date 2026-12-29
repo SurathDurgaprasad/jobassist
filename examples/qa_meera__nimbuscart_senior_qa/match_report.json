@@ -1,0 +1,170 @@
+{
+  "resume": "Meera Kalvani",
+  "job": "Senior QA Automation Engineer",
+  "company": "Nimbuscart Retail Tech",
+  "score": {
+    "total": 90,
+    "components": [
+      {
+        "name": "required_skills",
+        "label": "Required skills",
+        "weight": 35,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "8 of 8 skill requirements found in the resume; found: Selenium, JavaScript, Test Automation, API testing, Postman, REST Assured, CI/CD, Jenkins, Agile",
+        "matched": [
+          "selenium",
+          "javascript",
+          "test automation",
+          "api testing",
+          "postman",
+          "rest assured",
+          "ci/cd",
+          "jenkins",
+          "agile"
+        ],
+        "missing": [],
+        "points": 35.0
+      },
+      {
+        "name": "nice_to_have_skills",
+        "label": "Nice-to-have skills",
+        "weight": 10,
+        "ratio": 0.0,
+        "applicable": true,
+        "detail": "0 of 5 skill requirements found in the resume; not found: Playwright or Cypress, Performance Testing, JMeter, Docker, Kubernetes",
+        "matched": [],
+        "missing": [
+          "playwright",
+          "cypress",
+          "performance testing",
+          "jmeter",
+          "docker",
+          "kubernetes"
+        ],
+        "points": 0.0
+      },
+      {
+        "name": "years_of_experience",
+        "label": "Years of experience",
+        "weight": 20,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "Dated roles add up to about 8.5 years; the job asks for 5+ years.",
+        "matched": [],
+        "missing": [],
+        "points": 20.0
+      },
+      {
+        "name": "education_certifications",
+        "label": "Education / certifications",
+        "weight": 10,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "degree: job asks for bachelor's, resume shows bachelor's; certifications: 1 of 1 found (ISTQB)",
+        "matched": [
+          "istqb"
+        ],
+        "missing": [],
+        "points": 10.0
+      },
+      {
+        "name": "domain_keywords",
+        "label": "Domain keywords",
+        "weight": 10,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "2 of 2 domain keywords found: retail (yes), ecommerce (yes)",
+        "matched": [
+          "retail",
+          "ecommerce"
+        ],
+        "missing": [],
+        "points": 10.0
+      },
+      {
+        "name": "seniority",
+        "label": "Seniority",
+        "weight": 15,
+        "ratio": 1.0,
+        "applicable": true,
+        "detail": "Job level 'senior' (from title 'Senior QA Automation Engineer'); latest resume title 'Senior QA Engineer' reads as 'senior'.",
+        "matched": [],
+        "missing": [],
+        "points": 15.0
+      }
+    ]
+  },
+  "gaps": [
+    {
+      "requirement": "5+ years of experience in software testing",
+      "kind": "required",
+      "status": "met",
+      "evidence": "QA Engineer \u2014 Zorbitek Labs | Jul 2018 \u2013 Dec 2021",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Strong experience with Selenium and JavaScript test automation",
+      "kind": "required",
+      "status": "met",
+      "evidence": "Built a Selenium WebDriver and TestNG regression suite of 420 test cases for the checkout flow of an e-commerce platform.",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Experience with API testing using Postman or REST Assured",
+      "kind": "required",
+      "status": "met",
+      "evidence": "Wrote REST Assured API tests for 35 order and payment endpoints.",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "CI/CD experience with Jenkins or GitHub Actions",
+      "kind": "required",
+      "status": "met",
+      "evidence": "QA engineer with hands-on experience in test automation for web and mobile apps in e-commerce and retail. Comfortable owning regression suites and CI pipelines.",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Experience working in Agile teams",
+      "kind": "required",
+      "status": "met",
+      "evidence": "Wrote Cucumber BDD scenarios with product owners in two-week Agile sprints.",
+      "suggestion": "Already supported. Keep this line and move it near the top of its role so a reviewer sees it quickly."
+    },
+    {
+      "requirement": "Experience with Playwright or Cypress",
+      "kind": "nice-to-have",
+      "status": "missing",
+      "evidence": "",
+      "suggestion": "Not found in your resume: Playwright or Cypress. Learn or add it only if true; if you have related experience, describe that honestly instead."
+    },
+    {
+      "requirement": "Performance testing with JMeter",
+      "kind": "nice-to-have",
+      "status": "missing",
+      "evidence": "",
+      "suggestion": "Not found in your resume: Performance Testing, JMeter. Learn or add it only if true; if you have related experience, describe that honestly instead."
+    },
+    {
+      "requirement": "Docker and Kubernetes basics",
+      "kind": "nice-to-have",
+      "status": "missing",
+      "evidence": "",
+      "suggestion": "Not found in your resume: Docker, Kubernetes. Learn or add it only if true; if you have related experience, describe that honestly instead."
+    },
+    {
+      "requirement": "Bachelor's degree in Computer Science or a related field",
+      "kind": "education",
+      "status": "met",
+      "evidence": "B.Tech in Computer Science, Westbrook Institute of Technology, 2018",
+      "suggestion": "Already supported. Keep it visible in your Education or Certifications section."
+    },
+    {
+      "requirement": "ISTQB certification is a plus",
+      "kind": "education",
+      "status": "met",
+      "evidence": "ISTQB Certified Tester Foundation Level, 2019",
+      "suggestion": "Already supported. Keep it visible in your Education or Certifications section."
+    }
+  ]
+}

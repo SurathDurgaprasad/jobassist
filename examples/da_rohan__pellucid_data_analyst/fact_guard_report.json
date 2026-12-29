@@ -1,0 +1,261 @@
+{
+  "tailored_resume": {
+    "ok": true,
+    "checked_claims": 35,
+    "unsupported": [],
+    "claims": [
+      {
+        "kind": "skill",
+        "text": "dashboards",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "SQL",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Microsoft Excel",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Power BI",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Tableau",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Python",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Stakeholder Management",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "pandas",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "statistics",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "A/B testing",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "PostgreSQL",
+        "supported": true
+      },
+      {
+        "kind": "certification",
+        "text": "Google Data Analytics Certificate",
+        "supported": true
+      },
+      {
+        "kind": "certification",
+        "text": "Google Data Analytics Certificate",
+        "supported": true
+      },
+      {
+        "kind": "degree",
+        "text": "B.Sc in Statistics",
+        "supported": true
+      },
+      {
+        "kind": "title",
+        "text": "Data Analyst",
+        "supported": true
+      },
+      {
+        "kind": "title",
+        "text": "Data Analyst",
+        "supported": true
+      },
+      {
+        "kind": "employer",
+        "text": "Lumora Health Analytics",
+        "supported": true
+      },
+      {
+        "kind": "title",
+        "text": "Junior Data Analyst",
+        "supported": true
+      },
+      {
+        "kind": "employer",
+        "text": "Trellisway Logistics",
+        "supported": true
+      },
+      {
+        "kind": "employer",
+        "text": "Riverside College of Science",
+        "supported": true
+      },
+      {
+        "kind": "employer",
+        "text": "Google Data Analytics Certificate",
+        "supported": true
+      },
+      {
+        "kind": "date",
+        "text": "Mar 2021",
+        "supported": true
+      },
+      {
+        "kind": "date",
+        "text": "Jun 2019",
+        "supported": true
+      },
+      {
+        "kind": "date",
+        "text": "Feb 2021",
+        "supported": true
+      },
+      {
+        "kind": "date",
+        "text": "2019",
+        "supported": true
+      },
+      {
+        "kind": "date",
+        "text": "2020",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "91",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "90000",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "00022",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "12",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "8",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "40%",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "3",
+        "supported": true
+      },
+      {
+        "kind": "role",
+        "text": "Data Analyst, Lumora Health Analytics, Mar 2021 - Present",
+        "supported": true
+      },
+      {
+        "kind": "role",
+        "text": "Junior Data Analyst, Trellisway Logistics, Jun 2019 - Feb 2021",
+        "supported": true
+      }
+    ]
+  },
+  "cover_letter": {
+    "ok": true,
+    "checked_claims": 14,
+    "unsupported": [],
+    "claims": [
+      {
+        "kind": "skill",
+        "text": "dashboards",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Power BI",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "SQL",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Python",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "pandas",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Microsoft Excel",
+        "supported": true
+      },
+      {
+        "kind": "skill",
+        "text": "Tableau",
+        "supported": true
+      },
+      {
+        "kind": "employer",
+        "text": "Lumora Health Analytics",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "12",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "8",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "40%",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "91",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "90000",
+        "supported": true
+      },
+      {
+        "kind": "metric",
+        "text": "00022",
+        "supported": true
+      }
+    ]
+  }
+}

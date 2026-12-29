@@ -1,0 +1,5 @@
+ id  company                    role                             applied    status       follow-up  score  notes
+  2  Ferrovia Payments          Lead SDET (Payments)             2026-12-22 saved        2026-12-29    50  Gap: Playwright, TypeScript
+  1  Nimbuscart Retail Tech     Senior QA Automation Engineer    2026-12-15 applied      2026-12-22    90  Tailored resume v1 sent
+  3  Pellucid Health Insights   Data Analyst                     2026-12-10 interviewing 2026-12-27    90  Recruiter call booked
+  4  Kestrel Ledger Works       QA Engineer                      2026-11-20 rejected     2026-11-27    64  
