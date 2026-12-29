@@ -2,7 +2,7 @@
 
 Standard library only. ``python -m jobassist serve`` runs it on 127.0.0.1 with the SQLite
 tracker switched on. ``python -m jobassist serve-cloud`` is the hosted mode (container, for
-example a Hugging Face Space): it listens on 0.0.0.0:$PORT (default 7860) and keeps no data
+example a free Render web service): it listens on 0.0.0.0:$PORT (default 7860) and keeps no data
 (the tracker is only in the local app).
 
 Every feature is free. The optional Claude polish uses the visitor's own Anthropic API key,

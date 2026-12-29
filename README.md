@@ -120,15 +120,29 @@ Bullets start with `-`, `*` or `•`. In job posts, the parser looks for a `Comp
 
 The tests make no network calls. See [TESTING.md](TESTING.md).
 
-## Deploy for free
+## Deploy the backend free on Render
 
-- **Backend and page: Hugging Face Spaces** (Docker SDK, free CPU basic). `python -m jobassist
-  serve-cloud` runs in the `Dockerfile` on port 7860, keeps no data and has no tracker.
-  `hf-space/README.md` is the Space's README and `.github/workflows/deploy-hf-space.yml` pushes the
-  repository to the Space (needs the `HF_TOKEN` secret and the `HF_SPACE` variable).
-- **Static copy of the page: GitHub Pages.** `.github/workflows/pages.yml` publishes `jobassist/web/`
-  and writes `config.js` from the repository variable `JOBASSIST_API_BASE` (your Space address).
-  With `apiBase` empty, the page calls the server it was loaded from.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SurathDurgaprasad/jobassist)
+
+`render.yaml` describes one free Render web service built from the `Dockerfile`: `python -m jobassist
+serve-cloud` listens on Render's `$PORT`, answers the health check at `/healthz`, keeps no data and has
+no tracker. `USE_SERVER_KEY` is `0`, so visitors always bring their own Claude key.
+
+1. Sign up at render.com with your GitHub account (no card needed).
+2. Press the button above, or choose **New > Blueprint** in the Render dashboard.
+3. Pick this repository and press **Apply**. The service appears at an address like
+   `https://jobassist.onrender.com`.
+
+Free-plan limits: the service sleeps after 15 minutes without visits and takes about a minute to wake;
+750 free hours a month per workspace, shared by all free services (sleeping uses none); 512 MB of
+memory and 0.1 CPU; no lasting disk (files are lost on restart, redeploy or sleep). If the hours run
+out and no payment method is on the account, Render suspends the service until next month instead of
+charging. Don't add a payment method if you want it to stay free.
+
+**Point the GitHub Pages page at it:** `.github/workflows/pages.yml` publishes `jobassist/web/` and writes
+`config.js` from the repository variable `JOBASSIST_API_BASE`. Set that variable (Settings > Secrets and
+variables > Actions > Variables) to your Render address, with no trailing slash, then re-run the **pages**
+workflow. With `apiBase` empty, the page calls the server it was loaded from.
 
 Step by step, with every setting: [HOSTING.md](HOSTING.md).
 
@@ -168,7 +182,7 @@ jobassist/
 ```
 
 Also: `tests/` (pytest), `samples/` (fictional resumes and job posts), `examples/` (a full sample run),
-`hf-space/` (Hugging Face Space README), `.github/workflows/` (tests, Pages, Space deploy).
+`Dockerfile` and `render.yaml` (free Render web service), `.github/workflows/` (tests, Pages).
 
 ## How the score and the fact guard decide
 

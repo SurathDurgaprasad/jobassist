@@ -71,7 +71,7 @@ Not every test went through a red step:
 - **The resume parser expects a date range on every role line.** A role without dates is not recognised as a role.
 - **Job posts must be `.txt` or `.md`.** Resumes can be `.txt`, `.md` or `.docx`. PDF is not supported.
 - **The web page was not opened in a browser here** (no browser in that environment). The API was tested over HTTP, the page's script was syntax-checked, and every element id it uses exists in the page. The Your Claude API key dialog (save, remember, remove, template mode) and the Free and open source section were checked by reading the code only. Open `python -m jobassist serve` once in a browser before hosting it.
-- **The container image was not built here** (no Docker). Build and run it once before deploying (HOSTING.md). The GitHub Pages and Hugging Face workflows have not run yet.
+- **The container image was not built here** (no Docker). Build and run it once before deploying (HOSTING.md). The GitHub Pages workflow and the Render Blueprint (`render.yaml`) have not run yet.
 - **The real Anthropic API path has not been exercised.** No key was used, so `--llm` and Polish with Claude have only been tested against fakes.
 - **No PDF rendering of the docx was done.** LibreOffice is not installed, so the docx was checked by reading it back with python-docx and by its structure, not visually in Word.
 
