@@ -1,101 +1,143 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JobAssist</title>
+<meta name="description" content="Paste your resume and a job post to get a match score, the gaps that matter, a tailored resume and a cover letter draft. Nothing your resume doesn't prove is added.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400;1,500&family=Alegreya:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#inputs">Skip to the tool</a>
 <header class="top">
   <div class="wrap bar">
-    <a class="mark" href="#tool"><span class="dot"></span>JobAssist</a>
-    <nav class="scroll"><a href="#tool">Tool</a><a href="#tracker" id="navtracker" hidden>Tracker</a><a href="#pricing">Pricing</a><a href="#how">How it works</a></nav>
+    <a class="mark" href="#tool"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 21a12 12 0 0 1 24 0" fill="none" stroke="#f2a93b" stroke-width="4" stroke-linecap="round"/><circle cx="15" cy="21" r="4.5" fill="#f2a93b"/><path d="M2 25h26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>JobAssist</a>
+    <nav aria-label="Sections"><a href="#gaps">Gaps</a><a href="#tailor">Tailored drafts</a><a href="#tracker" id="navtracker" hidden>Tracker</a><a href="#pricing">Pricing</a><a href="#how">How it works</a></nav>
   </div>
 </header>
 
-<main>
-<section id="tool" class="band tool">
-  <div class="wrap">
-    <div class="intro">
-      <h1>Fit your resume to each job post, without inventing anything</h1>
-      <p>Paste your resume and the job post. You get a match score, the gaps that matter, a reordered resume in the post's own words and a cover letter draft. Anything the resume doesn't prove is flagged, never added.</p>
+<main id="main">
+<section id="tool" class="hero" aria-labelledby="h1">
+  <div class="wrap herogrid">
+    <div>
+      <h1 id="h1">Fit your resume to each job post, without inventing anything</h1>
+      <p class="lede">Paste your resume and the job post. You get a match score, the gaps that matter, your bullets reordered in the post's own words and a cover letter draft. Anything your resume doesn't prove is flagged, never added.</p>
+      <div class="cta"><button class="btn primary" type="button" id="gocheck">Check my resume</button><a class="link" href="#gaps">See the gaps first</a></div>
+      <p class="samplenote" id="samplenote"></p>
     </div>
 
-    <div class="instrument" aria-live="polite">
-      <div class="readout">
-        <div class="big"><span id="score">0</span><small>/100</small></div>
-        <div class="readmeta">
-          <strong id="label">Paste a resume and a job post</strong>
-          <span id="jobline" class="muted"></span>
-          <div id="chips" class="chips"></div>
-        </div>
-        <button id="save" class="btn primary" type="button" hidden>Save to tracker</button>
+    <div class="meter" aria-live="polite">
+      <div class="gauge">
+        <svg viewBox="-16 0 432 228" aria-hidden="true">
+          <defs><clipPath id="sky"><rect x="0" y="0" width="400" height="200"/></clipPath></defs>
+          <g clip-path="url(#sky)"><circle id="disc" class="sundisc" cx="200" cy="200" r="78" style="fill:var(--sunsoft);transform:translateY(78px)"/></g>
+          <g id="ticks"></g>
+          <path d="M40 200a160 160 0 0 1 320 0" fill="none" style="stroke:var(--wash)" stroke-width="22" stroke-linecap="round"/>
+          <path id="arc" class="sunarc" d="M40 200a160 160 0 0 1 320 0" fill="none" style="stroke:var(--sun)" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="100 200" stroke-dashoffset="100"/>
+          <g id="zonelabels" font-family="Alegreya Sans, sans-serif" font-size="15" style="fill:var(--muted)" text-anchor="middle"></g>
+          <line x1="12" y1="200" x2="388" y2="200" style="stroke:var(--line)" stroke-width="2"/>
+        </svg>
+        <div class="readnum"><b id="score">0</b><small>/100</small></div>
       </div>
-      <div class="scale" id="scale" aria-hidden="true">
-        <div class="zones"><span style="--w:40">Weak</span><span style="--w:20">Partial</span><span style="--w:20">Good</span><span style="--w:20">Strong</span></div>
-        <div class="ticks" id="ticks"></div>
-        <div class="pointer" id="pointer"><i></i></div>
+      <div class="verdict"><strong id="label">Paste a resume and a job post</strong><span id="jobline"></span></div>
+      <ul class="counts" id="chips" aria-label="Requirement counts"></ul>
+      <div class="coach" id="coach" hidden></div>
+      <div class="meterfoot">
+        <p class="fine">Keyword match estimate from this tool, not an employer's real screening score.</p>
+        <button id="save" class="btn small" type="button" hidden>Save to tracker</button>
       </div>
-      <p class="fine">Keyword match estimate from this tool, not an employer's real screening score.</p>
-    </div>
-
-    <div class="inputs">
-      <div class="field">
-        <div class="fhead"><label for="resume">Your resume</label>
-          <span class="tools"><label class="btn small file">Open .txt/.md<input id="resumefile" type="file" accept=".txt,.md,text/plain"></label><button class="btn small" type="button" data-clear="resume">Clear</button></span></div>
-        <textarea id="resume" spellcheck="false" placeholder="Paste your resume as plain text. Keep headings like Experience, Education and Skills."></textarea>
-        <span class="count" id="resumecount"></span>
-      </div>
-      <div class="field">
-        <div class="fhead"><label for="job">Job post</label>
-          <span class="tools"><label class="btn small file">Open .txt/.md<input id="jobfile" type="file" accept=".txt,.md,text/plain"></label><button class="btn small" type="button" data-clear="job">Clear</button></span></div>
-        <textarea id="job" spellcheck="false" placeholder="Paste the whole job post, including the requirements."></textarea>
-        <span class="count" id="jobcount"></span>
-      </div>
-    </div>
-    <p class="fine sample-note"><button class="link" id="loadsample" type="button">Load the sample</button> The sample candidate and job post are fictional. <button class="btn small" type="button" id="check">Check match</button></p>
-
-    <div class="out">
-      <div class="tabs scroll" role="tablist">
-        <button role="tab" id="t-report" aria-selected="true" data-tab="report">Match report</button>
-        <button role="tab" id="t-resume" aria-selected="false" data-tab="resume">Tailored resume</button>
-        <button role="tab" id="t-letter" aria-selected="false" data-tab="letter">Cover letter</button>
-        <button role="tab" id="t-questions" aria-selected="false" data-tab="questions">To do <span id="qcount" class="pill"></span></button>
-      </div>
-      <div class="mode" id="modebar" hidden>
-        <span>Draft:</span>
-        <button type="button" class="seg" data-mode="rule" aria-pressed="true">Free (rule-based)</button>
-        <button type="button" class="seg" data-mode="ai" aria-pressed="false">Pro (polish with AI)</button>
-        <span id="codewrap" class="codewrap" hidden><label for="accesscode">Pro access code</label><input id="accesscode" type="password" autocomplete="off" maxlength="80"></span>
-      </div>
-
-      <div class="panel" id="p-report"></div>
-      <div class="panel" id="p-resume" hidden>
-        <div class="ptools"><button class="btn small" type="button" data-copy="resumeout">Copy</button><button class="btn small" type="button" id="docx">Download .docx</button></div>
-        <pre id="resumeout" class="doc"></pre>
-        <div id="changes"></div>
-      </div>
-      <div class="panel" id="p-letter" hidden>
-        <div class="ptools"><button class="btn small" type="button" data-copy="letterout">Copy</button></div>
-        <pre id="letterout" class="doc"></pre>
-        <div id="lettercheck"></div>
-      </div>
-      <div class="panel" id="p-questions" hidden></div>
     </div>
   </div>
 </section>
 
-<section id="tracker" class="band tracker" hidden>
+<section id="inputs" class="band alt" aria-labelledby="h-in">
   <div class="wrap">
     <div class="sechead">
-      <h2>Application tracker</h2>
+      <h2 id="h-in">Your resume and the job post</h2>
+      <p>Change either box and the score, the gaps and the drafts update as you type. Your text is checked on this server and is not stored.</p>
+    </div>
+    <div class="inputs">
+      <div class="field">
+        <div class="fhead"><label for="resume">Your resume</label>
+          <span class="tools"><label class="btn small file">Open .txt/.md<input id="resumefile" type="file" accept=".txt,.md,text/plain" aria-label="Open a resume text file"></label><button class="btn small" type="button" data-clear="resume">Clear</button></span></div>
+        <textarea id="resume" spellcheck="false" aria-describedby="resumehelp" placeholder="Paste your resume as plain text. Keep headings like Experience, Education and Skills."></textarea>
+        <div class="fhead"><span class="help" id="resumehelp">Plain text works best, with one line per job and its dates, and each bullet on its own line.</span><span class="count" id="resumecount"></span></div>
+      </div>
+      <div class="field">
+        <div class="fhead"><label for="job">Job post</label>
+          <span class="tools"><label class="btn small file">Open .txt/.md<input id="jobfile" type="file" accept=".txt,.md,text/plain" aria-label="Open a job post text file"></label><button class="btn small" type="button" data-clear="job">Clear</button></span></div>
+        <textarea id="job" spellcheck="false" aria-describedby="jobhelp" placeholder="Paste the whole job post, including the requirements."></textarea>
+        <div class="fhead"><span class="help" id="jobhelp">Paste all of it: what you'll do, what you'll need and nice to have.</span><span class="count" id="jobcount"></span></div>
+      </div>
+    </div>
+    <div class="under"><button class="btn small primary" type="button" id="check">Check match</button><span class="status" id="runstatus" role="status"><i></i><span id="runtext">Waiting for both boxes</span></span><button class="link" id="loadsample" type="button">Load the sample</button><span class="fine">The sample candidate and job post are fictional.</span></div>
+  </div>
+</section>
+
+<section id="gaps" class="band" aria-labelledby="h-gaps">
+  <div class="wrap">
+    <div class="sechead">
+      <h2 id="h-gaps">What the job asks for, and what your resume proves</h2>
+      <p>Each requirement in the post gets one of three marks, with the exact resume line used as evidence. Pick a mark to see only those rows.</p>
+    </div>
+    <ul class="legend" id="legend"></ul>
+    <div class="filters" id="filters" role="group" aria-label="Show requirements by mark"></div>
+    <div id="p-report"></div>
+  </div>
+</section>
+
+<section id="tailor" class="band alt" aria-labelledby="h-tailor">
+  <div class="wrap">
+    <div class="sechead">
+      <h2 id="h-tailor">Your tailored application</h2>
+      <p>The same facts, strongest first, in the post's own words where your resume supports them. A fact guard checks every draft against your resume before you see it.</p>
+    </div>
+    <div class="appcard">
+      <div class="apphead">
+        <div class="tabs" role="tablist" aria-label="Drafts">
+          <button role="tab" id="t-bullets" aria-controls="p-bullets" aria-selected="true" data-tab="bullets">Before and after</button>
+          <button role="tab" id="t-resume" aria-controls="p-resume" aria-selected="false" tabindex="-1" data-tab="resume">Tailored resume</button>
+          <button role="tab" id="t-letter" aria-controls="p-letter" aria-selected="false" tabindex="-1" data-tab="letter">Cover letter</button>
+          <button role="tab" id="t-questions" aria-controls="p-questions" aria-selected="false" tabindex="-1" data-tab="questions">To do <span id="qcount" class="pill"></span></button>
+        </div>
+        <div class="mode" id="modebar" role="group" aria-label="Draft type" hidden>
+          <span>Draft:</span>
+          <button type="button" class="seg" data-mode="rule" aria-pressed="true">Free (rule-based)</button>
+          <button type="button" class="seg" data-mode="ai" aria-pressed="false">Pro (polish with AI)</button>
+          <span id="codewrap" class="codewrap" hidden><label for="accesscode">Pro access code</label><input id="accesscode" type="password" autocomplete="off" maxlength="80"></span>
+        </div>
+      </div>
+
+      <div class="panel" id="p-bullets" role="tabpanel" aria-labelledby="t-bullets">
+        <div class="ptools"><p>Highlighted words are the post's own wording, used only where your resume already shows it. Every bullet is kept; the ones that matter for this post move up.</p><button class="btn small" type="button" id="copybullets">Copy tailored bullets</button></div>
+        <div id="pairs"></div>
+        <div id="bulletcheck"></div>
+      </div>
+      <div class="panel" id="p-resume" role="tabpanel" aria-labelledby="t-resume" hidden>
+        <div class="ptools"><p>Ready to paste into your resume file, or download it for Word.</p><span class="tools"><button class="btn small" type="button" data-copy="resumeout">Copy resume</button><button class="btn small" type="button" id="docx">Download .docx</button></span></div>
+        <pre id="resumeout" class="doc"></pre>
+        <div id="changes"></div>
+      </div>
+      <div class="panel" id="p-letter" role="tabpanel" aria-labelledby="t-letter" hidden>
+        <div class="ptools"><p>A first draft of 120 to 250 words. Read it once and make it sound like you.</p><button class="btn small" type="button" data-copy="letterout">Copy letter</button></div>
+        <pre id="letterout" class="doc"></pre>
+        <div id="lettercheck"></div>
+      </div>
+      <div class="panel" id="p-questions" role="tabpanel" aria-labelledby="t-questions" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section id="tracker" class="band" aria-labelledby="h-track" hidden>
+  <div class="wrap">
+    <div class="sechead">
+      <h2 id="h-track">Application tracker</h2>
       <p>Every application in one list, with its match score and the next date to act on. It is the same SQLite tracker as <code>jobassist track</code>, on your own computer.</p>
     </div>
-    <div class="stages" id="stages"></div>
+    <ul class="pipeline" id="stages" aria-label="Applications by stage"></ul>
     <form id="addform" class="addform" autocomplete="off">
       <div><label for="f-company">Company</label><input id="f-company" required maxlength="80"></div>
       <div><label for="f-role">Role</label><input id="f-role" required maxlength="80"></div>
@@ -107,18 +149,18 @@
     </form>
     <div class="tablewrap">
       <table class="stack" id="ttable">
-        <thead><tr><th>Company and role</th><th>Stage</th><th>Applied</th><th>Score</th><th>Next step</th><th>Notes</th><th></th></tr></thead>
+        <thead><tr><th>Company and role</th><th>Stage</th><th>Applied</th><th>Score</th><th>Next step</th><th>Notes</th><th><span class="sr">Remove</span></th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
-    <p class="fine" id="samplerows"></p>
+    <p class="fine" id="samplerows" style="margin-top:10px"></p>
   </div>
 </section>
 
-<section id="pricing" class="band pricing">
+<section id="pricing" class="band alt" aria-labelledby="h-price">
   <div class="wrap">
     <div class="sechead">
-      <h2>Pricing</h2>
+      <h2 id="h-price">Pricing</h2>
       <p>Start free. Pay when you are applying every week.</p>
     </div>
     <div class="plans" id="plans"></div>
@@ -126,9 +168,9 @@
   </div>
 </section>
 
-<section id="how" class="band how">
+<section id="how" class="band" aria-labelledby="h-how">
   <div class="wrap">
-    <div class="sechead"><h2>How it works</h2></div>
+    <div class="sechead"><h2 id="h-how">How it works</h2></div>
     <ol class="steps" id="steps"></ol>
   </div>
 </section>
