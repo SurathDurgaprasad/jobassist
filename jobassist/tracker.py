@@ -177,6 +177,9 @@ def render_dashboard_html(rows: list[dict], today: date) -> str:
     else:
         due_html = "<p class='quiet'>Nothing to chase today. Next step: add a role with <code>jobassist track add</code>.</p>"
 
+    def late(r):
+        return r['status'] in active and r['next_follow_up'] and r['next_follow_up'] < t
+
     def score_cell(s):
         if s is None:
             return "<td class='num'>—</td>"
@@ -187,7 +190,7 @@ def render_dashboard_html(rows: list[dict], today: date) -> str:
         f"<tr data-status='{e(r['status'])}' data-group='{'closed' if r['status'] in ('rejected', 'withdrawn') else e(r['status'])}'>"
         f"<td>{e(r['company'])}</td><td>{e(r['role'])}</td><td class='date'>{_fmt(r['date_applied'])}</td>"
         f"<td><span class='tag {e(r['status'])}'>{e(r['status']).capitalize()}</span></td>"
-        f"<td class='date {'late' if r['status'] in active and r['next_follow_up'] and r['next_follow_up'] < t else ''}'>{_fmt(r['next_follow_up']) if r['status'] in active else '—'}</td>"
+        f"<td class='date {'late' if late(r) else ''}'>{_fmt(r['next_follow_up']) if r['status'] in active else '—'}{' (overdue)' if late(r) else ''}</td>"
         f"{score_cell(r['match_score'])}<td class='notes'>{e(r['notes'])}</td></tr>"
         for r in rows)
     if not rows:
@@ -201,49 +204,56 @@ def render_dashboard_html(rows: list[dict], today: date) -> str:
 <title>Job applications</title>
 <style>
 :root {{
-  --ink:#12343B; --paper:#EEF1F0; --white:#FFFFFF; --slate:#5B6B70; --signal:#F2C14E; --brick:#B5523B;
-  --display:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
-  --text:"Segoe UI",system-ui,sans-serif;
+  color-scheme:light dark;
+  --ground:light-dark(#F4F8F6,#111C18); --paper:light-dark(#FFFFFF,#18261F); --wash:light-dark(#E9F1ED,#1E2F27);
+  --ink:light-dark(#1D2A26,#E6EFEA); --muted:light-dark(#52615B,#A9BAB2); --line:light-dark(#D5E1DB,#2F443A);
+  --sun:#F2A93B; --sunsoft:light-dark(#FDE9C4,#4A3712); --sunink:light-dark(#8F5300,#F6BD63);
+  --missing:light-dark(#92293F,#F3A2B2); --missingbg:light-dark(#FBE6EB,#43202A);
+  --text:"Alegreya Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }}
-* {{ box-sizing:border-box; }}
-body {{ margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 var(--text); }}
-main {{ max-width:1120px; margin:0 auto; padding:40px 24px 64px; }}
-header {{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 24px; }}
-h1 {{ font:600 2.6rem/1.1 var(--display); letter-spacing:-0.01em; margin:0; }}
-h2 {{ font:600 1.25rem/1.3 var(--display); margin:40px 0 12px; }}
-.stamp {{ color:var(--slate); margin:0; }}
+* {{ box-sizing:border-box; min-width:0; }}
+body {{ margin:0; background:var(--ground); color:var(--ink); font:17px/1.55 var(--text); }}
+main {{ max-width:1120px; margin:0 auto; padding:40px clamp(18px,3.5vw,40px) 64px; }}
+header {{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 24px; }}
+.brand {{ display:flex; align-items:center; gap:12px; }}
+.brand svg {{ flex:none; }}
+h1 {{ font:800 2.6rem/1.05 var(--text); letter-spacing:-0.012em; margin:0; }}
+h2 {{ font:700 1.35rem/1.3 var(--text); margin:40px 0 12px; }}
+.stamp {{ color:var(--muted); margin:0; }}
 .line {{ position:relative; display:flex; align-items:flex-start; gap:0; margin:36px 0 0; padding:0; list-style:none; }}
-.line::before {{ content:""; position:absolute; left:14px; right:14px; top:13px; height:6px; background:var(--ink); border-radius:3px; }}
+.line::before {{ content:""; position:absolute; left:14px; right:14px; top:13px; height:6px; background:var(--sun); border-radius:3px; }}
 .line li {{ flex:1; position:relative; }}
-.track {{ display:flex; align-items:flex-start; gap:28px; }}
-.track .line {{ flex:4; }}
-.junction {{ flex:1; position:relative; margin-top:36px; padding-left:28px; border-left:6px dotted var(--slate); }}
-.stop {{ all:unset; cursor:pointer; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:0 4px 4px; border-radius:6px; }}
-.stop:focus-visible {{ outline:3px solid var(--signal); outline-offset:4px; }}
-.dot {{ width:32px; height:32px; border-radius:50%; background:var(--white); border:6px solid var(--ink); position:relative; z-index:1; }}
-.branch .dot {{ border-color:var(--slate); }}
-.stop[aria-pressed="true"] .dot {{ background:var(--signal); }}
-.n {{ font:600 2rem/1 var(--display); margin-top:8px; font-variant-numeric:tabular-nums; }}
-.s {{ color:var(--slate); }}
+.track {{ display:flex; align-items:flex-start; gap:28px; background:var(--paper); border:1px solid var(--line); border-radius:22px; padding:6px 22px 18px; margin-top:28px; }}
+.track .line {{ flex:4; margin-top:22px; }}
+.junction {{ flex:1; position:relative; margin-top:22px; padding-left:28px; border-left:6px dotted var(--line); }}
+.stop {{ all:unset; cursor:pointer; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:0 6px 4px; border-radius:10px; min-height:44px; }}
+.stop:focus-visible {{ outline:3px solid var(--sunink); outline-offset:4px; }}
+.dot {{ width:32px; height:32px; border-radius:50%; background:var(--paper); border:6px solid var(--sun); position:relative; z-index:1; }}
+.branch .dot {{ border-color:var(--muted); }}
+.stop[aria-pressed="true"] .dot {{ background:var(--ink); }}
+.stop[aria-pressed="true"] .s {{ color:var(--ink); font-weight:700; }}
+.n {{ font:800 2rem/1 var(--text); margin-top:8px; font-variant-numeric:tabular-nums; }}
+.s {{ color:var(--muted); }}
 .due-list {{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }}
-.due-list li {{ display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; background:var(--white); padding:12px 16px; border-left:8px solid var(--signal); }}
-.due-list li.overdue {{ border-left-color:var(--brick); }}
-.due-list em {{ font-style:normal; color:var(--slate); margin-left:auto; }}
-.due-list li.overdue em {{ color:var(--brick); font-weight:600; }}
-.quiet {{ color:var(--slate); }}
-.table-wrap {{ overflow-x:auto; background:var(--white); }}
+.due-list li {{ display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; background:var(--paper); padding:12px 16px; border:1px solid var(--line); border-left:8px solid var(--sun); border-radius:14px; }}
+.due-list li.overdue {{ border-left-color:var(--missing); }}
+.due-list em {{ font-style:normal; color:var(--muted); margin-left:auto; }}
+.due-list li.overdue em {{ color:var(--missing); font-weight:700; }}
+.quiet {{ color:var(--muted); }}
+.table-wrap {{ overflow-x:auto; background:var(--paper); border:1px solid var(--line); border-radius:22px; }}
 table {{ width:100%; border-collapse:collapse; min-width:760px; }}
-th {{ text-align:left; font:600 .95rem var(--display); padding:12px 14px; border-bottom:2px solid var(--ink); }}
-td {{ padding:12px 14px; border-bottom:1px solid #D5DCDA; vertical-align:top; }}
+th {{ text-align:left; font-weight:700; font-size:.95rem; color:var(--muted); padding:14px 16px; border-bottom:1px solid var(--line); }}
+td {{ padding:14px 16px; border-bottom:1px solid var(--line); vertical-align:top; }}
+tbody tr:last-child td {{ border-bottom:0; }}
 td.date {{ white-space:nowrap; }}
 td.num {{ white-space:nowrap; font-variant-numeric:tabular-nums; }}
-.meter {{ display:inline-block; width:56px; height:6px; margin-right:8px; vertical-align:middle;
-  background:linear-gradient(to right, var(--ink) calc(var(--v) * 1%), #D5DCDA 0); border-radius:3px; }}
-td.late {{ color:var(--brick); font-weight:600; }}
-td.notes {{ color:var(--slate); max-width:28ch; }}
-.tag {{ display:inline-block; padding:1px 10px; border-radius:999px; border:1.5px solid var(--ink); font-size:.9rem; }}
-.tag.interviewing, .tag.offer {{ background:var(--ink); color:var(--white); }}
-.tag.rejected, .tag.withdrawn {{ border-color:var(--slate); color:var(--slate); }}
+.meter {{ display:inline-block; width:56px; height:8px; margin-right:8px; vertical-align:middle;
+  background:linear-gradient(to right, var(--sun) calc(var(--v) * 1%), var(--wash) 0); border-radius:99px; }}
+td.late {{ color:var(--missing); font-weight:700; }}
+td.notes {{ color:var(--muted); max-width:28ch; font-style:italic; }}
+.tag {{ display:inline-block; padding:2px 12px; border-radius:999px; border:1.5px solid var(--line); font-size:.92rem; font-weight:700; }}
+.tag.interviewing, .tag.offer {{ background:var(--sunsoft); border-color:var(--sunink); color:var(--ink); }}
+.tag.rejected, .tag.withdrawn {{ border-style:dashed; color:var(--muted); }}
 tr[hidden] {{ display:none; }}
 code {{ font-family:Consolas,monospace; font-size:.92em; }}
 @media (max-width:720px) {{
@@ -258,7 +268,7 @@ code {{ font-family:Consolas,monospace; font-size:.92em; }}
 <body>
 <main>
 <header>
-  <h1>Job applications</h1>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 21a12 12 0 0 1 24 0" fill="none" stroke="#F2A93B" stroke-width="4" stroke-linecap="round"/><circle cx="15" cy="21" r="4.5" fill="#F2A93B"/><path d="M2 25h26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><h1>Job applications</h1></div>
   <p class="stamp">{len(rows)} tracked, as of {today.strftime('%d %b %Y')}</p>
 </header>
 <nav class="track" aria-label="Filter by status">
