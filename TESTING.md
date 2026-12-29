@@ -3,20 +3,25 @@
 ## How to run
 
 ```powershell
-cd "C:\Users\durgaprasad.surath\Downloads\SURATH Projects\jobassist"
+cd jobassist
 .venv\Scripts\python -m pytest -v
 ```
 
-The tests make no network calls. `tests/conftest.py` removes `ANTHROPIC_API_KEY` from the environment and replaces `socket.connect` with a function that raises, for every test. The LLM is always a fake client or rewriter injected by the test.
+Linux / macOS: `.venv/bin/python -m pytest -v`. Without a virtual environment, from the repo root:
+`python3 -m pytest -q -p no:cacheprovider`.
 
-## Latest run (2026-12-27)
+The tests make no network calls. The web app tests (`test_web.py`) start a server on 127.0.0.1 and allow connections to that address only. `tests/conftest.py` removes `ANTHROPIC_API_KEY` from the environment and replaces `socket.connect` with a function that raises, for every test. The LLM is always a fake client or rewriter injected by the test.
+
+## Latest run (2026-12-29, Linux)
 
 ```
-platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
-============================= 85 passed in 2.61s ==============================
+platform linux -- Python 3.13, pytest 9
+============================= 96 passed ==============================
 ```
 
-**85 passed, 0 failed, 0 skipped, 0 errors.**
+**96 passed, 0 failed, 0 skipped, 0 errors.** Command: `python3 -m pytest -q -p no:cacheprovider`.
+Previous run (2026-12-27, Windows 11, Python 3.14.4): 85 passed, before the web app and
+`Tracker.delete` tests were added.
 
 | File | Tests | What it covers |
 |---|---:|---|
@@ -29,7 +34,8 @@ platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
 | test_tailor.py | 7 | Tailored resume passes the guard; every original bullet kept; relevant bullets moved up; job keyword mirrored only when the resume supports it (JavaScript yes; Kubernetes, Playwright and GitHub Actions never added); matched skills listed first; docx round-trip (real bold runs, re-parses, passes the guard); a fabricating rewriter fails generation |
 | test_cover.py | 7 | 120 to 250 words, no placeholders, company, title and name present, guard passes, for four resume and job pairs; missing skills not claimed; a fabricating rewriter raises FactGuardError; a placeholder raises ValueError |
 | test_llm.py | 6 | Default is a deterministic no-op; `--llm` without a key gives a clear error; the Anthropic adapter is called with model `claude-opus-5-5` and a system prompt that forbids new facts; a refusal keeps the original text; fabricating LLM output is blocked; honest LLM output is accepted |
-| test_tracker.py | 7 | Add and list with the default +7-day follow-up; update and filter; invalid status, score and id rejected; due follow-ups; xlsx and csv export headers and values; dashboard escapes HTML, needs no network, and hides follow-ups for closed applications |
+| test_tracker.py | 8 | Add and list with the default +7-day follow-up; update and filter; invalid status, score and id rejected; due follow-ups; xlsx and csv export headers and values; dashboard escapes HTML, needs no network, and hides follow-ups for closed applications; delete |
+| test_web.py | 10 | Health, sample and the static page (no browser engine scripts; `..` paths refused); `/api/analyze` gives the same score and gap rows as the CLI engine; short text, a bad date, non-JSON and oversized bodies refused; `/api/generate` returns guarded documents and a .docx that python-docx opens; AI polish off without a key (503); with a fake rewriter: access code required (401), polished drafts pass, a fabricating rewrite is refused by the fact guard (422, no draft returned), rate limit (429), rule drafts not gated; tracker API adds, updates, rejects bad values, deletes, all in the SQLite tracker; hosted settings: no tracker, AI needs the access code, `JOBASSIST_FREE_ONLY`; the local app refuses a public address; rate-limit window |
 | test_cli.py | 7 | `analyze` (json and text), `generate` writes all outputs, `--llm` without a key exits 2, the `track` add/update/list/export/dashboard flow, unknown id, missing file |
 
 ## TDD notes
@@ -64,5 +70,7 @@ Not every test went through a red step:
 - **The taxonomy is hand-curated** (about 70 skills, 7 certification families and 11 domains). A skill outside it is invisible to scoring, though the gap table falls back to keyword overlap for those rows.
 - **The resume parser expects a date range on every role line.** A role without dates is not recognised as a role.
 - **Job posts must be `.txt` or `.md`.** Resumes can be `.txt`, `.md` or `.docx`. PDF is not supported.
+- **The web page was not opened in a browser here** (no browser in that environment). The API was tested over HTTP and the page's script was syntax-checked, and every element id it uses exists in the page. Open `python -m jobassist serve` once in a browser before hosting it.
+- **The container image was not built here** (no Docker). Build and run it once before deploying (HOSTING.md).
 - **The real Anthropic API path has not been exercised.** No key was used, so `--llm` has only been tested against mocks.
 - **No PDF rendering of the docx was done.** LibreOffice is not installed, so the docx was checked by reading it back with python-docx and by its structure, not visually in Word.
