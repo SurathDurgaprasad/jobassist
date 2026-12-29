@@ -65,7 +65,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sv = sub.add_parser("serve", help="Web app on 127.0.0.1 (tool, tracker, optional AI polish)")
     sv.add_argument("--port", type=int, default=8790)
-    sub.add_parser("serve-cloud", help="Hosted mode: 0.0.0.0:$PORT, no tracker, settings from the environment")
+    sub.add_parser("serve-cloud", help="Hosted mode (e.g. a Hugging Face Space): 0.0.0.0:$PORT (default 7860), no tracker")
     return p
 
 

@@ -1,75 +1,86 @@
-# jobassist hosting plan
+# Hosting jobassist for free
 
-Status: prepared, not deployed. No account has been opened. Each account is opened by you, and each
-deploy step waits for your yes.
+jobassist is free and open source. Hosting it costs nothing: no paid plan, no card, and no
+API bill for you, because visitors bring their own Claude key.
 
-## What runs where
-
-The product is one Python engine (`jobassist/`). The web page in `jobassist/web/` is served by the same
-process and calls its `/api/*` endpoints, so the score, gap table, tailored resume, cover letter and
-fact guard are exactly those of the CLI.
-
-| Part | Service | Cost at launch |
+| Part | Where | Cost |
 |---|---|---|
-| Web app and API (`python -m jobassist serve-cloud`, `Dockerfile`) | Google Cloud Run, Mumbai (asia-south1), scales to zero | ₹0 inside the free tier (first 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests a month, as listed on cloud.google.com in Dec 2026; check the current page) |
-| Optional Claude polish | Anthropic API key with a monthly spend limit set in the Console | Estimate: a few rupees per polished application. Measure real token use on a few runs before setting the Pro price |
-| Secrets | Secret Manager (`anthropic-api-key`, `jobassist-pro-code`) | ₹0 at this size |
-| Source and CI | Private GitHub repository; `.github/workflows/test.yml` runs the tests on every push | ₹0 |
+| Web app and API (`python -m jobassist serve-cloud`, `Dockerfile`) | Hugging Face Spaces, Docker SDK, free "CPU basic" hardware | Free; no card needed |
+| Optional static copy of the page (`jobassist/web/`) | GitHub Pages, from `.github/workflows/pages.yml` | Free for public repositories |
+| Claude polish | Each visitor's own Anthropic API key | Billed to the visitor's own Anthropic account |
+| Tests | GitHub Actions, `.github/workflows/test.yml` | Free for public repositories |
 
-Cloud Run needs a billing account with a card even inside the free tier. Set a budget alert (for
-example ₹500 a month) when you create it.
+The Space alone is a complete demo: it serves the page and the API from one address. GitHub Pages
+is optional and only adds a `github.io` address for the same page, which then calls the Space.
 
-Why not the Cloudflare Worker from the first (main) build: that Worker ran the JavaScript copy of the
-engine. Keeping it would mean two engines to maintain. The Python engine needs a Python runtime, so it
-runs in a container. Cloudflare can still sit in front for a custom domain (DNS and proxy only).
-
-## What the hosted site does and doesn't keep
+## What the hosted app does and doesn't keep
 
 - Resume and job text are processed in memory and returned. They are not written to disk or to the
   log (request logging is off unless `JOBASSIST_ACCESS_LOG` is set, and even then it logs only the
-  request line).
-- The tracker is **off** on the hosted site (`/api/tracker` answers 403) until accounts exist. It works
-  in the local app (`python -m jobassist serve`), where it is the same SQLite file as `jobassist track`.
-- The Claude polish is off unless `ANTHROPIC_API_KEY` **and** `JOBASSIST_PRO_ACCESS_CODE` are set. People
-  type the access code on the page. Each visitor gets at most 5 polished drafts a minute per instance.
-  Every polished draft still goes through the fact guard; a draft with an unsupported claim is refused
-  (HTTP 422) and nothing is shown.
+  request line, never headers or bodies).
+- The tracker is off in hosted mode (`/api/tracker` answers 403). It works in the local app
+  (`python -m jobassist serve`), where it is the same SQLite file as `jobassist track`.
+- **Bring your own key.** The page keeps the visitor's key in their browser and sends it only on a
+  Polish with Claude request, in the `X-Anthropic-Key` header. The server builds an Anthropic client
+  from it for that one request and never stores, logs or returns it. Without a key the drafts are the
+  rule-based ones (template mode). Each visitor gets at most 5 polished drafts a minute per instance,
+  and every polished draft still goes through the fact guard.
+- **The host's own key is never used by default.** `serve-cloud` ignores `ANTHROPIC_API_KEY` unless
+  `USE_SERVER_KEY=1` is also set. Leave it off for a public demo.
+- CORS allows `https://surathdurgaprasad.github.io` and `localhost` / `127.0.0.1` on any port, with
+  the `X-Anthropic-Key` header. Add other origins with `JOBASSIST_CORS_ORIGINS` (comma separated).
 
-## Accounts, in order (each opened by you)
+## 1. Hugging Face Space (backend and page)
 
-1. **Google Cloud**: a project (for example `jobassist-prod`), a billing account and a budget alert.
-   Install the gcloud CLI, or use Cloud Shell in the browser, and run `gcloud auth login`.
-2. **GitHub**: done. The private repository `jobassist` exists.
-3. **Anthropic Console** (only for the Pro polish): an API key with a monthly spend limit.
+1. Create a free account at huggingface.co and a new Space: SDK **Docker**, hardware **CPU basic**
+   (free). The name you choose becomes `your-user/your-space`.
+2. Create a write token at huggingface.co/settings/tokens.
+3. In this GitHub repository, add the secret `HF_TOKEN` (the token) and the variable `HF_SPACE`
+   (`your-user/your-space`) under Settings > Secrets and variables > Actions.
+4. Run the **deploy-hf-space** workflow (Actions tab > deploy-hf-space > Run workflow). It pushes the
+   repository to the Space, using `hf-space/README.md` as the Space's README (its front matter tells
+   Spaces to build the `Dockerfile` and use port 7860). If the secret or the variable is missing, it
+   stops with a note and pushes nothing.
+5. Open `https://your-user-your-space.hf.space`, load the sample and check the score, the drafts with
+   a green fact-guard note, the .docx download and the privacy page.
 
-Secrets are typed into Secret Manager by you (the script reads them with hidden input). Never put them
-in chat, in the repository or in `.env` files that are committed.
+Free Spaces sleep after a while without visits and wake on the next visit, which takes a little time.
 
-## Deploy steps
+Instead of the workflow you can push by hand: clone the Space repository, copy this repository into
+it, copy `hf-space/README.md` over `README.md`, leave out `examples/`, and push.
 
-From the repository root:
-
-```bash
-PROJECT_ID=jobassist-prod ./deploy/cloudrun.sh               # free tier only
-PROJECT_ID=jobassist-prod WITH_AI=1 ./deploy/cloudrun.sh     # also the Claude polish behind an access code
-```
-
-The script pauses before each step: it enables the APIs, (with `WITH_AI=1`) stores the two secrets,
-builds the container from source with Cloud Build and deploys it (512 MiB, scales to zero, at most 2
-instances), then prints the address and calls `/api/health`.
-
-Then open the address on a phone and check: the sample loads, the score shows, the tailored resume and
-cover letter appear with a green fact-guard note, the .docx downloads, and the privacy page opens.
-
-Before the first deploy, build and run the container once on a computer with Docker:
+To try the container on your computer first (needs Docker):
 
 ```bash
-docker build -t jobassist . && docker run --rm -p 8080:8080 jobassist
-# open http://127.0.0.1:8080/
+docker build -t jobassist . && docker run --rm -p 7860:7860 jobassist
+# open http://127.0.0.1:7860/
 ```
 
-## Not built yet (Phase 3, paid launch)
+## 2. GitHub Pages (optional static copy of the page)
 
-Accounts and plan quotas (3 free a month, 40 Pro), a server-side tracker per account with follow-up
-emails, Razorpay subscriptions for ₹299 a month and ₹2,999 a year with GST invoices, a custom domain,
-and a reviewed privacy page, terms and contact address (`jobassist/web/privacy.html` is a draft).
+GitHub Pages serves only static files, so the page needs the Space for the checks.
+
+1. Make the repository public (Pages on the free plan needs a public repository; the deploy job
+   skips itself while the repository is private).
+2. Settings > Pages > Source: **GitHub Actions**.
+3. Add the repository variable `JOBASSIST_API_BASE` with your Space address, for example
+   `https://your-user-your-space.hf.space`. The workflow writes it into `config.js`.
+4. Push to `main` or run the **pages** workflow. The page appears at
+   `https://surathdurgaprasad.github.io/jobassist/`.
+
+Without `JOBASSIST_API_BASE`, the Pages copy shows a note that the engine is not connected and how to
+connect it. All asset paths are relative, so the page works under `/jobassist/`.
+
+## Settings for serve-cloud
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT` | `7860` | Port to listen on |
+| `USE_SERVER_KEY` | off | `1` lets `ANTHROPIC_API_KEY` pay for visitors without a key. Not for public demos |
+| `ANTHROPIC_API_KEY` | none | Only used with `USE_SERVER_KEY=1` (and by the CLI and the local app) |
+| `JOBASSIST_MODEL` | `claude-opus-5-5` | Model for the Claude polish |
+| `JOBASSIST_CORS_ORIGINS` | none | Extra origins allowed to call the API |
+| `JOBASSIST_ACCESS_LOG` | off | Print request lines (never headers or bodies) |
+| `JOBASSIST_SAMPLES` | `samples/` | Folder with the sample resume and job post |
+
+Set secrets as Space secrets in the Space's settings, never in the repository.
